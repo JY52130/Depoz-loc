@@ -1,16 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AdSlot } from "@/components/AdSlot";
+import { BandeauPub } from "@/components/BandeauPub";
 import { JsonLd } from "@/components/JsonLd";
 import { CATEGORIES } from "@/lib/categories";
 import { annoncesALaUne } from "@/lib/annoncesALaUne";
 import { BadgeALaUne, classeCarte } from "@/components/BadgeALaUne";
 import { Malin } from "@/components/Malin";
+import { EMAIL_CONTACT, HORAIRES_TELEPHONE, TELEPHONE_AFFICHE, TELEPHONE_LIEN } from "@/lib/contactSite";
 
 export const metadata = {
   title: "Louer plutôt qu'acheter, près de chez soi",
   description:
-    "Trouvez et louez des objets près de chez vous en France métropolitaine : outillage, jardinage, électroménager, high-tech, sport et bien plus.",
+    "Le site de location d'objets de la Haute-Marne, autour de Saint-Dizier : outillage, jardin, fêtes, bébé, sport… Sans appli à installer, avec livraison possible.",
 };
 
 // Photos libres de droits (licence Unsplash), une par catégorie.
@@ -44,13 +45,22 @@ const ETAPES = [
   },
 ];
 
+// Besoins typiques en zone rurale (décision du 12 décembre 2026 : mettre en
+// avant ce que les grandes applis de location urbaines proposent peu).
+const BESOINS_CAMPAGNE = [
+  { titre: "Jardin et bois", exemples: "Motoculteur, broyeur, fendeuse, taille-haie", categorie: "jardinage-exterieur" },
+  { titre: "Gros bricolage", exemples: "Bétonnière, échafaudage, perforateur, nettoyeur haute pression", categorie: "outillage-bricolage" },
+  { titre: "Fêtes et réunions de famille", exemples: "Barnum, tables et bancs, sono, vaisselle", categorie: "evenementiel-reception" },
+  { titre: "Transport", exemples: "Remorque, porte-vélos, coffre de toit", categorie: "auto-moto-velo" },
+];
+
 // La section « À la une » (annonces mises en avant) est rafraîchie toutes les 10 minutes.
 export const revalidate = 600;
 
 export default async function AccueilPage() {
   const aLaUne = await annoncesALaUne();
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://depotmalin.fr";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.depot-malin.fr";
 
   const organisationJsonLd = {
     "@context": "https://schema.org",
@@ -83,16 +93,17 @@ export default async function AccueilPage() {
         <div className="min-w-0 text-center md:text-left">
           <p className="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-white px-3 py-1 text-sm font-medium text-brand-dark shadow-sm">
             <span className="h-2 w-2 rounded-full bg-accent" />
-            Location entre particuliers et professionnels
+            Le site de location de la Haute-Marne
           </p>
           <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-extrabold tracking-tight text-ink md:mx-0 md:text-6xl">
             Louer plutôt qu&apos;acheter,{" "}
             <span className="text-brand">près de chez soi</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-gray-600 md:mx-0">
-            Perceuse, tente, poussette, vidéoprojecteur… Trouvez l&apos;objet
-            qu&apos;il vous faut chez vos voisins, ou gagnez de l&apos;argent avec
-            ceux qui dorment dans vos placards.
+            Motoculteur, barnum, perceuse, poussette… Trouvez l&apos;objet
+            qu&apos;il vous faut chez vos voisins de Saint-Dizier et des villages
+            autour, ou gagnez de l&apos;argent avec ceux qui dorment dans vos
+            placards. Tout se fait sur ce site : pas d&apos;appli à installer.
           </p>
 
           <form
@@ -119,8 +130,8 @@ export default async function AccueilPage() {
           </form>
 
           <ul className="mx-auto mt-8 flex max-w-2xl flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-gray-600 md:mx-0 md:justify-start">
-            <li>✓ Inscription gratuite</li>
-            <li>✓ Caution calculée automatiquement</li>
+            <li>✓ Sans appli à installer</li>
+            <li>✓ Publication gratuite</li>
             <li>✓ En main propre, en relais ou livré</li>
           </ul>
         </div>
@@ -149,6 +160,28 @@ export default async function AccueilPage() {
           </ul>
         </section>
       )}
+
+      <section aria-labelledby="titre-campagne" className="mx-auto max-w-6xl px-4 pt-16">
+        <h2 id="titre-campagne" className="text-3xl font-bold tracking-tight">
+          Le matériel qu&apos;on cherche par chez nous
+        </h2>
+        <p className="mt-2 text-gray-600">
+          Pas de magasin de location au coin de la rue ? Un voisin a sûrement ce qu&apos;il vous faut.
+        </p>
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {BESOINS_CAMPAGNE.map((besoin) => (
+            <li key={besoin.titre}>
+              <Link
+                href={`/location/${besoin.categorie}`}
+                className="flex h-full flex-col rounded-2xl border bg-white p-5 shadow-sm transition hover:border-brand hover:shadow-md"
+              >
+                <span className="font-semibold text-ink">{besoin.titre}</span>
+                <span className="mt-1 text-sm text-gray-600">{besoin.exemples}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="flex items-end justify-between gap-4">
@@ -183,7 +216,7 @@ export default async function AccueilPage() {
         </ul>
       </section>
 
-      <AdSlot slot="1234567890" />
+      <BandeauPub emplacement="ACCUEIL" className="mx-auto my-12 max-w-6xl px-4" />
 
       <section className="rounded-t-[3rem] bg-creme-fonce">
         <div className="mx-auto max-w-6xl px-4 py-16">
@@ -225,6 +258,17 @@ export default async function AccueilPage() {
               <p className="mt-3 max-w-xl text-brand-100">
                 Mettez-les en location en quelques minutes. L&apos;inscription et la
                 publication sont gratuites.
+              </p>
+              <p className="mt-2 max-w-xl text-white">
+                Besoin d&apos;un coup de main pour publier ? Appelez le{" "}
+                <a href={TELEPHONE_LIEN} className="font-semibold underline">
+                  {TELEPHONE_AFFICHE}
+                </a>{" "}
+                ({HORAIRES_TELEPHONE}) ou écrivez à{" "}
+                <a href={`mailto:${EMAIL_CONTACT}`} className="font-semibold underline">
+                  {EMAIL_CONTACT}
+                </a>
+                .
               </p>
             </div>
           </div>

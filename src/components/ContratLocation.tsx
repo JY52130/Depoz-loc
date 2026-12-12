@@ -106,7 +106,7 @@ export function ContratLocation({ donnees }: { donnees?: DonneesContrat }) {
       <p>
         Prix de la location : <Champ valeur={d ? euros(d.montantLocation) : undefined} modele="montant" />.
         Le locataire paie en plus des frais de service de{" "}
-        <Champ valeur={d ? euros(d.fraisServiceLocataire) : undefined} modele="10 %, 1 € minimum" />
+        <Champ valeur={d ? euros(d.fraisServiceLocataire) : undefined} modele="5 %, 1 € minimum" />
         {d?.fraisPointRelais ? <>, des frais de commerçant relais de {euros(d.fraisPointRelais)}</> : null}
         {d?.fraisLivraison ? <>, des frais de livraison et reprise de {euros(d.fraisLivraison)}</> : null},
         soit un total de <Champ valeur={totalLocataire !== undefined ? euros(totalLocataire) : undefined} modele="total" />,
@@ -114,7 +114,7 @@ export function ContratLocation({ donnees }: { donnees?: DonneesContrat }) {
       </p>
       <p>
         Le propriétaire reçoit le prix de la location diminué de la commission de
-        Dépôt Malin (<Champ valeur={d ? euros(d.commissionProprietaire) : undefined} modele="15 %, ou 10 % pour un membre Pro" />)
+        Dépôt Malin (<Champ valeur={d ? euros(d.commissionProprietaire) : undefined} modele="10 %, ou 5 % pour un membre Pro" />)
         {d?.fraisLivraison ? (
           <>
             , ainsi que les frais de livraison diminués de la commission de Dépôt Malin (

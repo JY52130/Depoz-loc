@@ -5,7 +5,9 @@ import { JsonLd } from "@/components/JsonLd";
 import { prisma } from "@/lib/prisma";
 import { ReserverForm } from "@/components/ReserverForm";
 import { AdSlot } from "@/components/AdSlot";
-import { estExpiree } from "@/lib/dureeAnnonce";
+import { STATUTS_LOCATION_PAYEE, estExpiree } from "@/lib/dureeAnnonce";
+import { offreLancementActive, premiereLocationOfferte } from "@/lib/offresLancement";
+import { createClient } from "@/lib/supabase/server";
 import { estProActif } from "@/lib/abonnementPro";
 import { estIdentiteVerifiee } from "@/lib/verificationIdentite";
 
@@ -14,12 +16,29 @@ type Props = {
   searchParams: Promise<{ erreur?: string }>;
 };
 
+// Offre de lancement : le visiteur connecté qui n'a encore rien loué ne paie
+// pas de frais de service. Lecture seule (aucun compte créé ici).
+async function fraisLocataireOfferts(): Promise<boolean> {
+  if (!offreLancementActive()) return false;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return false;
+  const membre = await prisma.user.findUnique({ where: { supabaseAuthId: user.id }, select: { id: true } });
+  if (!membre) return true;
+  const locationsPayees = await prisma.booking.count({
+    where: { locataireId: membre.id, statut: { in: STATUTS_LOCATION_PAYEE } },
+  });
+  return premiereLocationOfferte(locationsPayees);
+}
+
 async function getListing(slug: string) {
   return prisma.listing.findUnique({
     where: { slug },
     include: {
       category: true,
-      proprietaire: { select: { nom: true, noteMoyenne: true, statut: true, nomEntreprise: true, proActifJusquau: true, identiteVerifieeLe: true } },
+      proprietaire: { select: { nom: true, noteMoyenne: true, statut: true, nomEntreprise: true, proActifJusquau: true, identiteVerifieeLe: true, fondateurLe: true } },
       availabilities: true,
     },
   });
@@ -66,7 +85,8 @@ export default async function AnnoncePage({ params, searchParams }: Props) {
     (mode) => (mode !== "POINT_RELAIS" || relais.length > 0) && (mode !== "LIVRAISON" || prixLivraison != null)
   );
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://depotmalin.fr";
+  const fraisOfferts = await fraisLocataireOfferts();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.depot-malin.fr";
   const prixAffiche = listing.prixJournee ?? listing.prixDemiJournee ?? listing.prixSemaine ?? listing.prixMois;
 
   const breadcrumbJsonLd = {
@@ -128,7 +148,7 @@ export default async function AnnoncePage({ params, searchParams }: Props) {
               ))}
             </div>
           ) : (
-            <div className="flex aspect-video items-center justify-center rounded bg-gray-100 text-gray-400">
+            <div className="flex aspect-video items-center justify-center rounded bg-gray-100 text-gray-600">
               Aucune photo
             </div>
           )}
@@ -179,6 +199,11 @@ export default async function AnnoncePage({ params, searchParams }: Props) {
               {estIdentiteVerifiee(listing.proprietaire) && (
                 <span className="ml-2 font-medium text-green-700">✓ Identité vérifiée</span>
               )}
+              {listing.proprietaire.fondateurLe && (
+                <span className="ml-2 inline-block rounded bg-accent-light px-1.5 py-0.5 text-xs font-semibold text-ink">
+                  Membre fondateur
+                </span>
+              )}
               {listing.proprietaire.noteMoyenne != null && ` · Note ${listing.proprietaire.noteMoyenne}/5`}
             </p>
           </div>
@@ -198,6 +223,7 @@ export default async function AnnoncePage({ params, searchParams }: Props) {
               modesRemise={modesProposes}
               relais={relais.map((r) => ({ id: r.id, nom: r.nom, adresse: `${r.adresse}, ${r.codePostal} ${r.ville}`, horaires: r.horaires }))}
               prixLivraison={prixLivraison}
+              fraisOfferts={fraisOfferts}
               tarifs={{
                 demiJournee: listing.prixDemiJournee != null ? Number(listing.prixDemiJournee) : undefined,
                 journee: listing.prixJournee != null ? Number(listing.prixJournee) : undefined,

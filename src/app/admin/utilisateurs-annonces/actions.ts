@@ -4,22 +4,40 @@ import { revalidatePath } from "next/cache";
 import { exigerAdmin } from "@/lib/exigerAdmin";
 import { prisma } from "@/lib/prisma";
 import { finPeriodeGratuite } from "@/lib/dureeAnnonce";
-import { estProActif } from "@/lib/abonnementPro";
+import { dateALaUneFondateur, placeFondateurDisponible } from "@/lib/offresLancement";
 
 export async function approuverAnnonce(formData: FormData) {
   await exigerAdmin();
   const listingId = String(formData.get("listingId") ?? "");
   const annonce = await prisma.listing.findUnique({
     where: { id: listingId },
-    select: { proprietaire: { select: { statut: true, proActifJusquau: true } } },
+    select: {
+      misEnAvantJusquau: true,
+      proprietaire: { select: { id: true, statut: true, proActifJusquau: true, fondateurLe: true } },
+    },
   });
   if (!annonce) return;
-  // Validation = début des 15 jours gratuits (pas de limite pour un abonné Pro).
+  const maintenant = new Date();
+
+  // Offre de lancement « Membre fondateur » : à la première annonce validée
+  // d'un membre, tant qu'il reste des places, badge, 30 jours « À la une »
+  // et vérification d'identité offerte (comme si elle était payée).
+  let devientFondateur = false;
+  if (!annonce.proprietaire.fondateurLe) {
+    const nombreFondateurs = await prisma.user.count({ where: { fondateurLe: { not: null } } });
+    devientFondateur = placeFondateurDisponible(nombreFondateurs);
+  }
+  if (devientFondateur) {
+    await prisma.user.update({ where: { id: annonce.proprietaire.id }, data: { fondateurLe: maintenant, verificationIdentitePayee: true } });
+  }
+
+  // Validation : en ligne sans limite de durée (voir dureeAnnonce.ts).
   await prisma.listing.update({
     where: { id: listingId },
     data: {
       statut: "EN_LIGNE",
-      enLigneJusquau: finPeriodeGratuite(new Date(), estProActif(annonce.proprietaire)),
+      enLigneJusquau: finPeriodeGratuite(),
+      ...(devientFondateur ? { misEnAvantJusquau: dateALaUneFondateur(annonce.misEnAvantJusquau, maintenant) } : {}),
     },
   });
   revalidatePath("/admin/utilisateurs-annonces");

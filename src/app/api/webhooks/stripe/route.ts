@@ -118,10 +118,10 @@ async function mettreAJourAbonnementPro(abonnement: Stripe.Subscription) {
       data: { enLigneJusquau: null },
     });
   } else if (!estActif && etaitActif) {
-    // Fin de l'abonnement : ses annonces repartent pour 15 jours gratuits.
+    // Fin de l'abonnement : ses annonces restent en ligne sans limite (finPeriodeGratuite = null).
     await prisma.listing.updateMany({
       where: { proprietaireId: user.id, statut: "EN_LIGNE", enLigneJusquau: null },
-      data: { enLigneJusquau: finPeriodeGratuite(maintenant, false) },
+      data: { enLigneJusquau: finPeriodeGratuite() },
     });
   }
   revalidatePath("/", "layout");

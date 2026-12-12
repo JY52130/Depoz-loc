@@ -1,9 +1,10 @@
-// Durée de mise en ligne d'une annonce (décision du 5 octobre 2026) :
-// - 15 jours gratuits après validation par la modération ;
-// - ensuite, prolongation de 30 jours pour 2 € (paiement Stripe) ;
-// - prolongation gratuite si l'objet a déjà été loué (une commission a été
-//   perçue) ;
-// - pas de limite pour les membres Pro (enLigneJusquau = null).
+// Durée de mise en ligne d'une annonce.
+// Décision du 12 décembre 2026 : publication gratuite et SANS limite de
+// durée pour tout le monde (Poppins ne fait pas payer la publication).
+// Toute annonce validée reçoit enLigneJusquau = null. L'ancien système
+// (15 jours gratuits puis 2 € pour 30 jours) reste dans le code pour les
+// annonces qui auraient encore une date de fin : le script SQL
+// ajout-relance-janvier.sql les remet toutes sans limite.
 // Une annonce expirée garde le statut EN_LIGNE mais n'est plus visible :
 // aucune tâche planifiée n'est nécessaire pour la masquer.
 import type { BookingStatus, Prisma } from "@prisma/client";
@@ -18,10 +19,9 @@ const MS_PAR_JOUR = 24 * 60 * 60 * 1000;
 /** Réservations qui prouvent que l'objet a été loué (paiement reçu). */
 export const STATUTS_LOCATION_PAYEE: BookingStatus[] = ["EN_COURS", "RETOURNEE", "CLOTUREE", "LITIGE"];
 
-/** Date de fin de la période gratuite, ou null (pas de limite) pour un Pro. */
-export function finPeriodeGratuite(maintenant: Date, proprietaireEstPro: boolean): Date | null {
-  if (proprietaireEstPro) return null;
-  return new Date(maintenant.getTime() + JOURS_GRATUITS * MS_PAR_JOUR);
+/** Date de fin de mise en ligne : null, plus de limite de durée (12 décembre 2026). */
+export function finPeriodeGratuite(): Date | null {
+  return null;
 }
 
 /** Nouvelle date de fin après une prolongation de 30 jours. */
