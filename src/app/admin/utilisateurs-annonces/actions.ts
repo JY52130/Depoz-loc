@@ -4,9 +4,7 @@ import { revalidatePath } from "next/cache";
 import { exigerAdmin } from "@/lib/exigerAdmin";
 import { prisma } from "@/lib/prisma";
 import { finPeriodeGratuite } from "@/lib/dureeAnnonce";
-import { estProActif } from "@/lib/abonnementPro";
-import { dateApresMiseEnAvant } from "@/lib/miseEnAvant";
-import { placeFondateurDisponible } from "@/lib/offresLancement";
+import { dateALaUneFondateur, placeFondateurDisponible } from "@/lib/offresLancement";
 
 export async function approuverAnnonce(formData: FormData) {
   await exigerAdmin();
@@ -22,23 +20,24 @@ export async function approuverAnnonce(formData: FormData) {
   const maintenant = new Date();
 
   // Offre de lancement « Membre fondateur » : à la première annonce validée
-  // d'un membre, tant qu'il reste des places, badge + 7 jours « À la une ».
+  // d'un membre, tant qu'il reste des places, badge, 30 jours « À la une »
+  // et vérification d'identité offerte (comme si elle était payée).
   let devientFondateur = false;
   if (!annonce.proprietaire.fondateurLe) {
     const nombreFondateurs = await prisma.user.count({ where: { fondateurLe: { not: null } } });
     devientFondateur = placeFondateurDisponible(nombreFondateurs);
   }
   if (devientFondateur) {
-    await prisma.user.update({ where: { id: annonce.proprietaire.id }, data: { fondateurLe: maintenant } });
+    await prisma.user.update({ where: { id: annonce.proprietaire.id }, data: { fondateurLe: maintenant, verificationIdentitePayee: true } });
   }
 
-  // Validation = début des 15 jours gratuits (pas de limite pour un abonné Pro).
+  // Validation : en ligne sans limite de durée (voir dureeAnnonce.ts).
   await prisma.listing.update({
     where: { id: listingId },
     data: {
       statut: "EN_LIGNE",
-      enLigneJusquau: finPeriodeGratuite(maintenant, estProActif(annonce.proprietaire)),
-      ...(devientFondateur ? { misEnAvantJusquau: dateApresMiseEnAvant(annonce.misEnAvantJusquau, maintenant) } : {}),
+      enLigneJusquau: finPeriodeGratuite(),
+      ...(devientFondateur ? { misEnAvantJusquau: dateALaUneFondateur(annonce.misEnAvantJusquau, maintenant) } : {}),
     },
   });
   revalidatePath("/admin/utilisateurs-annonces");

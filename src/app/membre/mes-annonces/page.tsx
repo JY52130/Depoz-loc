@@ -2,14 +2,7 @@ import Link from "next/link";
 import { Malin } from "@/components/Malin";
 import { prisma } from "@/lib/prisma";
 import { getOrCreateUser } from "@/lib/getOrCreateUser";
-import {
-  JOURS_GRATUITS,
-  JOURS_PROLONGATION,
-  PRIX_PROLONGATION,
-  STATUTS_LOCATION_PAYEE,
-  estExpiree,
-  expireBientot,
-} from "@/lib/dureeAnnonce";
+import { STATUTS_LOCATION_PAYEE, estExpiree } from "@/lib/dureeAnnonce";
 import { JOURS_MISE_EN_AVANT, estMiseEnAvant, prixMiseEnAvant } from "@/lib/miseEnAvant";
 import {
   estProActif,
@@ -84,9 +77,7 @@ export default async function MesAnnoncesPage({ searchParams }: Props) {
 
       {params.prolongee && (
         <p role="status" className="mt-4 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
-          {params.prolongee === "gratuite"
-            ? `Annonce prolongée gratuitement de ${JOURS_PROLONGATION} jours, car votre objet a déjà été loué.`
-            : `Merci ! Votre paiement est reçu : l'annonce est prolongée de ${JOURS_PROLONGATION} jours (la date se met à jour dans quelques instants).`}
+          C&apos;est fait : votre annonce est de nouveau en ligne, sans limite de durée.
         </p>
       )}
 
@@ -119,7 +110,7 @@ export default async function MesAnnoncesPage({ searchParams }: Props) {
 
       {proActif ? (
         <p className="mt-4 text-sm text-gray-600">
-          Membre Pro : vos annonces restent en ligne sans limite de durée.{" "}
+          Membre Pro : commission réduite et badge Pro.{" "}
           {offerteDisponible
             ? "Vous avez une mise « À la une » offerte à utiliser."
             : user?.derniereMiseEnAvantOfferte &&
@@ -127,9 +118,7 @@ export default async function MesAnnoncesPage({ searchParams }: Props) {
         </p>
       ) : (
         <p className="mt-4 text-sm text-gray-600">
-          Chaque annonce est en ligne gratuitement {JOURS_GRATUITS} jours après sa validation. Ensuite, vous pouvez la
-          prolonger de {JOURS_PROLONGATION} jours pour {PRIX_PROLONGATION} €, ou gratuitement si votre objet a déjà été
-          loué.{" "}
+          Publier est gratuit : vos annonces restent en ligne sans limite de durée après leur validation.{" "}
           <Link href="/membre/abonnement-pro" className="text-brand-dark underline">
             Professionnel ? Découvrez l&apos;abonnement Pro.
           </Link>
@@ -155,11 +144,7 @@ export default async function MesAnnoncesPage({ searchParams }: Props) {
                 </p>
               </div>
               {annonce.statut === "EN_LIGNE" && annonce.enLigneJusquau && (
-                <DureeEnLigne
-                  listingId={annonce.id}
-                  enLigneJusquau={annonce.enLigneJusquau}
-                  dejaLouee={annonce._count.bookings > 0}
-                />
+                <DureeEnLigne listingId={annonce.id} enLigneJusquau={annonce.enLigneJusquau} />
               )}
               {annonce.statut === "EN_LIGNE" && !estExpiree(annonce.enLigneJusquau) && (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
@@ -232,21 +217,12 @@ export default async function MesAnnoncesPage({ searchParams }: Props) {
   );
 }
 
-function DureeEnLigne({
-  listingId,
-  enLigneJusquau,
-  dejaLouee,
-}: {
-  listingId: string;
-  enLigneJusquau: Date;
-  dejaLouee: boolean;
-}) {
+function DureeEnLigne({ listingId, enLigneJusquau }: { listingId: string; enLigneJusquau: Date }) {
   const expiree = estExpiree(enLigneJusquau);
-  const bientot = expireBientot(enLigneJusquau);
 
   return (
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
-      <p className={expiree ? "font-medium text-red-700" : bientot ? "font-medium text-amber-800" : "text-gray-600"}>
+      <p className={expiree ? "font-medium text-red-700" : "text-gray-600"}>
         {expiree
           ? `Expirée depuis le ${dateCourte(enLigneJusquau)} : elle n'est plus visible.`
           : `En ligne jusqu'au ${dateCourte(enLigneJusquau)}.`}
@@ -257,9 +233,7 @@ function DureeEnLigne({
           type="submit"
           className="rounded-lg border border-brand px-3 py-1.5 font-medium text-brand transition-colors hover:bg-brand-50"
         >
-          {dejaLouee
-            ? `Prolonger de ${JOURS_PROLONGATION} jours (gratuit)`
-            : `Prolonger de ${JOURS_PROLONGATION} jours (${PRIX_PROLONGATION} €)`}
+          Laisser en ligne sans limite (gratuit)
         </button>
       </form>
     </div>

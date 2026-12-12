@@ -5,7 +5,9 @@ import { JsonLd } from "@/components/JsonLd";
 import { prisma } from "@/lib/prisma";
 import { ReserverForm } from "@/components/ReserverForm";
 import { AdSlot } from "@/components/AdSlot";
-import { estExpiree } from "@/lib/dureeAnnonce";
+import { STATUTS_LOCATION_PAYEE, estExpiree } from "@/lib/dureeAnnonce";
+import { offreLancementActive, premiereLocationOfferte } from "@/lib/offresLancement";
+import { createClient } from "@/lib/supabase/server";
 import { estProActif } from "@/lib/abonnementPro";
 import { estIdentiteVerifiee } from "@/lib/verificationIdentite";
 
@@ -13,6 +15,23 @@ type Props = {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ erreur?: string }>;
 };
+
+// Offre de lancement : le visiteur connecté qui n'a encore rien loué ne paie
+// pas de frais de service. Lecture seule (aucun compte créé ici).
+async function fraisLocataireOfferts(): Promise<boolean> {
+  if (!offreLancementActive()) return false;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return false;
+  const membre = await prisma.user.findUnique({ where: { supabaseAuthId: user.id }, select: { id: true } });
+  if (!membre) return true;
+  const locationsPayees = await prisma.booking.count({
+    where: { locataireId: membre.id, statut: { in: STATUTS_LOCATION_PAYEE } },
+  });
+  return premiereLocationOfferte(locationsPayees);
+}
 
 async function getListing(slug: string) {
   return prisma.listing.findUnique({
@@ -66,6 +85,7 @@ export default async function AnnoncePage({ params, searchParams }: Props) {
     (mode) => (mode !== "POINT_RELAIS" || relais.length > 0) && (mode !== "LIVRAISON" || prixLivraison != null)
   );
 
+  const fraisOfferts = await fraisLocataireOfferts();
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.depot-malin.fr";
   const prixAffiche = listing.prixJournee ?? listing.prixDemiJournee ?? listing.prixSemaine ?? listing.prixMois;
 
@@ -128,7 +148,7 @@ export default async function AnnoncePage({ params, searchParams }: Props) {
               ))}
             </div>
           ) : (
-            <div className="flex aspect-video items-center justify-center rounded bg-gray-100 text-gray-400">
+            <div className="flex aspect-video items-center justify-center rounded bg-gray-100 text-gray-600">
               Aucune photo
             </div>
           )}
@@ -203,6 +223,7 @@ export default async function AnnoncePage({ params, searchParams }: Props) {
               modesRemise={modesProposes}
               relais={relais.map((r) => ({ id: r.id, nom: r.nom, adresse: `${r.adresse}, ${r.codePostal} ${r.ville}`, horaires: r.horaires }))}
               prixLivraison={prixLivraison}
+              fraisOfferts={fraisOfferts}
               tarifs={{
                 demiJournee: listing.prixDemiJournee != null ? Number(listing.prixDemiJournee) : undefined,
                 journee: listing.prixJournee != null ? Number(listing.prixJournee) : undefined,

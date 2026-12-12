@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: "%s — Dépôt Malin",
   },
   description:
-    "Dépôt Malin est la marketplace de location d'objets entre particuliers et professionnels en France métropolitaine.",
+    "Dépôt Malin, le site de location d'objets de la Haute-Marne : entre particuliers et professionnels, sans appli à installer, avec livraison possible.",
   openGraph: {
     type: "website",
     locale: "fr_FR",

@@ -13,9 +13,9 @@ import {
 import { calculerPrixLocation } from "@/lib/tarifs";
 import { construirePeriode } from "@/lib/periodeLocation";
 import type { DeliveryMode } from "@prisma/client";
-import { estExpiree } from "@/lib/dureeAnnonce";
+import { STATUTS_LOCATION_PAYEE, estExpiree } from "@/lib/dureeAnnonce";
 import { estProActif, tauxCommissionProprietaire } from "@/lib/abonnementPro";
-import { offreLancementActive } from "@/lib/offresLancement";
+import { offreLancementActive, premiereLocationOfferte } from "@/lib/offresLancement";
 import { calculerCommissionLivraison, distanceKm } from "@/lib/livraison";
 import { geocoderAdresse } from "@/lib/geocodage";
 
@@ -118,7 +118,11 @@ export async function creerReservation(formData: FormData) {
     mois: listing.prixMois ? Number(listing.prixMois) : undefined,
   });
 
-  const fraisServiceLocataire = calculerFraisLocataire(montantLocation);
+  // Offre de lancement : première location sans frais de service.
+  const locationsPayees = await prisma.booking.count({
+    where: { locataireId: user.id, statut: { in: STATUTS_LOCATION_PAYEE } },
+  });
+  const fraisServiceLocataire = calculerFraisLocataire(montantLocation, premiereLocationOfferte(locationsPayees));
   // Commission réduite si le propriétaire a un abonnement Pro en cours,
   // et nulle pendant l'offre de lancement.
   const commissionProprietaire = arrondiCentimes(

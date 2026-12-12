@@ -6,7 +6,6 @@ import {
   estProActif,
 } from "@/lib/abonnementPro";
 import { TAUX_COMMISSION_PROPRIETAIRE } from "@/lib/constantesReservation";
-import { JOURS_GRATUITS } from "@/lib/dureeAnnonce";
 import { JOURS_ESSAI_PRO, offreLancementActive } from "@/lib/offresLancement";
 import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { reprendreAbonnementPro, resilierAbonnementPro, souscrireAbonnementPro } from "./actions";
@@ -59,7 +58,6 @@ export default async function AbonnementProPage({ searchParams }: Props) {
           Pour les professionnels : {prix} € par mois
         </h2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-gray-700">
-          <li>Vos annonces restent en ligne sans limite de durée (au lieu de {JOURS_GRATUITS} jours).</li>
           <li>
             Commission réduite sur vos locations : {pourcent(TAUX_COMMISSION_PRO)} au lieu de{" "}
             {pourcent(TAUX_COMMISSION_PROPRIETAIRE)}

@@ -1,7 +1,9 @@
-// Offres de lancement (décision du 22 octobre 2026), sans aucun coût :
+// Offres de lancement (décisions du 22 octobre et du 12 décembre 2026) :
 // - commission propriétaire à 0 % pendant les 3 premiers mois du site ;
 // - « Membre fondateur » : les 100 premiers membres dont une annonce est
-//   validée reçoivent un badge et 7 jours « À la une » offerts ;
+//   validée reçoivent un badge, 30 jours « À la une » et le badge
+//   « Identité vérifiée » offerts ;
+// - locataires : aucuns frais de service sur leur première location ;
 // - premier mois de l'abonnement Pro offert (essai gratuit Stripe) pendant
 //   les 3 premiers mois.
 // La date d'ouverture se règle dans Vercel (variable DATE_OUVERTURE_SITE,
@@ -13,6 +15,23 @@
 export const MOIS_OFFRE_LANCEMENT = 3;
 export const NOMBRE_MEMBRES_FONDATEURS = 100;
 export const JOURS_ESSAI_PRO = 30;
+export const JOURS_A_LA_UNE_FONDATEUR = 30;
+
+const MS_PAR_JOUR = 24 * 60 * 60 * 1000;
+
+/** Fin de la mise « À la une » offerte à un nouveau membre fondateur. */
+export function dateALaUneFondateur(misEnAvantJusquau: Date | null, maintenant: Date): Date {
+  const depart = misEnAvantJusquau && misEnAvantJusquau > maintenant ? misEnAvantJusquau : maintenant;
+  return new Date(depart.getTime() + JOURS_A_LA_UNE_FONDATEUR * MS_PAR_JOUR);
+}
+
+/**
+ * Vrai si le locataire ne paie pas de frais de service : offre de lancement
+ * en cours et aucune location déjà payée par lui.
+ */
+export function premiereLocationOfferte(nombreLocationsPayees: number, offreActive: boolean = offreLancementActive()): boolean {
+  return offreActive && nombreLocationsPayees === 0;
+}
 
 /** Lit la date d'ouverture (AAAA-MM-JJ) ; null si vide ou invalide. */
 export function lireDateOuverture(valeur: string | undefined = process.env.DATE_OUVERTURE_SITE): Date | null {

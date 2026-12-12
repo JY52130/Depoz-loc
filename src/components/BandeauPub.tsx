@@ -31,7 +31,7 @@ const AUTOPROMOTION: Record<EmplacementBandeau, { titre: string; texte: string; 
   },
   LISTE: {
     titre: "Vous êtes professionnel ?",
-    texte: "Annonces sans limite de durée, badge Pro et une mise « À la une » offerte chaque mois.",
+    texte: "Commission réduite, badge Pro et une mise « À la une » offerte chaque mois.",
     lien: "/membre/abonnement-pro",
     bouton: "Découvrir l'abonnement Pro",
   },
@@ -39,7 +39,7 @@ const AUTOPROMOTION: Record<EmplacementBandeau, { titre: string; texte: string; 
 
 const OFFRE_LANCEMENT = {
   titre: "Offre de lancement",
-  texte: "0 % de commission pour les propriétaires et 7 jours « À la une » offerts aux 100 premiers membres.",
+  texte: "0 % de commission pour les propriétaires pendant 3 mois, et 1 mois « À la une » offert aux 100 premiers membres.",
   lien: "/membre/mes-annonces/nouvelle",
   bouton: "Publier une annonce",
 };

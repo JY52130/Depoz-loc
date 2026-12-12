@@ -12,9 +12,9 @@ export default function Page() {
         <h2 className="text-lg font-semibold text-black">1. Prix et commissions</h2>
         <p>
           Le locataire paie le montant de la location choisie (tarif par
-          palier le plus avantageux pour la durée demandée) majoré de 10 % de
+          palier le plus avantageux pour la durée demandée) majoré de 5 % de
           frais de service (1 € minimum). Le propriétaire perçoit ce montant diminué
-          d&apos;une commission de 15 % (10 % pour les membres ayant un
+          d&apos;une commission de 10 % (5 % pour les membres ayant un
           abonnement Pro en cours), une fois la location clôturée. Un
           forfait supplémentaire s&apos;applique lorsque la remise se fait
           chez un commerçant relais, à la charge du locataire. Lorsque le
@@ -27,8 +27,10 @@ export default function Page() {
           Offre de lancement : pendant les trois premiers mois suivant
           l&apos;ouverture du site, la commission du propriétaire sur le
           montant de la location est de 0 %. Les cent premiers membres dont
-          une annonce est validée reçoivent le badge « Membre fondateur » et
-          sept jours de mise « À la une » offerts. Pendant la même période,
+          une annonce est validée reçoivent le badge « Membre fondateur »,
+          trente jours de mise « À la une » et la vérification
+          d&apos;identité offerts. Pendant la même période, le locataire ne
+          paie pas de frais de service sur sa première location, et
           le premier mois d&apos;un premier abonnement Pro est offert ; il
           peut être résilié avant la fin de ce mois sans frais.
         </p>
@@ -68,18 +70,8 @@ export default function Page() {
         <h2 className="text-lg font-semibold text-black">6. Durée de mise en ligne des annonces</h2>
         <p>
           Publier une annonce est gratuit. Après validation par notre équipe,
-          l&apos;annonce reste visible gratuitement pendant 15 jours. Le
-          propriétaire est prévenu par e-mail 3 jours avant la fin.
-        </p>
-        <p>
-          Il peut ensuite la prolonger de 30 jours pour 2 € TTC, payés par carte
-          bancaire, autant de fois qu&apos;il le souhaite. La prolongation est
-          gratuite si l&apos;objet a déjà été loué par le site. Sans
-          prolongation, l&apos;annonce est simplement masquée : elle n&apos;est
-          pas supprimée et peut être prolongée plus tard. Les membres Pro ne
-          sont pas concernés par cette limite. La somme payée pour une
-          prolongation n&apos;est pas remboursable, sauf si l&apos;annonce est
-          retirée par Dépôt Malin sans faute du propriétaire.
+          l&apos;annonce reste visible sans limite de durée, jusqu&apos;à ce
+          que le propriétaire la retire ou que Dépôt Malin la suspende.
         </p>
 
         <h2 className="text-lg font-semibold text-black">7. Annonce mise en avant</h2>
@@ -101,15 +93,13 @@ export default function Page() {
           Les professionnels (numéro SIRET valide) peuvent souscrire un
           abonnement Pro à 14,90 € TTC par mois, payé par carte bancaire et
           renouvelé automatiquement chaque mois. Tant qu&apos;il est en cours,
-          il donne droit à : des annonces en ligne sans limite de durée, une
-          commission propriétaire de 10 % au lieu de 15 % sur les réservations
+          il donne droit à : une
+          commission propriétaire de 5 % au lieu de 10 % sur les réservations
           faites pendant l&apos;abonnement, un badge « Pro » avec le nom de
           l&apos;entreprise, une mise « À la une » de 7 jours offerte tous
           les 30 jours, et le badge « Identité vérifiée » offert. L&apos;abonnement est sans engagement : il peut être
           résilié à tout moment depuis l&apos;espace membre et s&apos;arrête à
-          la fin du mois déjà payé, sans remboursement du mois en cours. À la
-          fin de l&apos;abonnement, les annonces repartent pour 15 jours
-          gratuits.
+          la fin du mois déjà payé, sans remboursement du mois en cours.
         </p>
 
         <h2 className="text-lg font-semibold text-black">9. Badge « Identité vérifiée »</h2>

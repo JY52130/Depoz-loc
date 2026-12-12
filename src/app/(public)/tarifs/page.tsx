@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { FRAIS_POINT_RELAIS } from "@/lib/constantesReservation";
 import { COMMISSION_LIVRAISON_MINIMUM, TAUX_COMMISSION_LIVRAISON } from "@/lib/livraison";
-import { JOURS_GRATUITS, JOURS_PROLONGATION, PRIX_PROLONGATION } from "@/lib/dureeAnnonce";
 import { JOURS_MISE_EN_AVANT } from "@/lib/miseEnAvant";
 import { PRIX_ABONNEMENT_PRO } from "@/lib/abonnementPro";
 import { PRIX_VERIFICATION_IDENTITE } from "@/lib/verificationIdentite";
 import { FORMULES_PROMOTION, prixFormule } from "@/lib/promotionReseaux";
 import { TitreAvecMalin } from "@/components/Malin";
 import {
+  JOURS_A_LA_UNE_FONDATEUR,
   JOURS_ESSAI_PRO,
   MOIS_OFFRE_LANCEMENT,
   NOMBRE_MEMBRES_FONDATEURS,
@@ -36,22 +36,18 @@ export default function TarifsPage() {
             <li>0 % de commission pour les propriétaires sur toutes les locations.</li>
             <li>
               Les {NOMBRE_MEMBRES_FONDATEURS} premiers membres dont une annonce est validée reçoivent le badge « Membre
-              fondateur » et {JOURS_MISE_EN_AVANT} jours « À la une » offerts.
+              fondateur », {JOURS_A_LA_UNE_FONDATEUR} jours « À la une » et le badge « Identité vérifiée » offerts.
             </li>
+            <li>Locataires : aucuns frais de service sur votre première location.</li>
             <li>Professionnels : le premier mois de l&apos;abonnement Pro est offert ({JOURS_ESSAI_PRO} jours d&apos;essai).</li>
           </ul>
         </section>
       )}
       <ul className="mt-6 space-y-2 text-gray-700">
-        <li>Frais de service locataire : 10 % du montant de la location (1 € minimum).</li>
-        <li>Commission propriétaire : 15 % du montant de la location.</li>
+        <li>Frais de service locataire : 5 % du montant de la location (1 € minimum).</li>
+        <li>Commission propriétaire : 10 % du montant de la location.</li>
         <li>
-          Inscription et publication d&apos;annonces : gratuites. Chaque annonce
-          est en ligne gratuitement {JOURS_GRATUITS} jours.
-        </li>
-        <li>
-          Prolongation d&apos;une annonce : {PRIX_PROLONGATION} € pour {JOURS_PROLONGATION} jours,
-          gratuite si l&apos;objet a déjà été loué.
+          Inscription et publication d&apos;annonces : gratuites, sans limite de durée.
         </li>
         <li>
           Annonce « À la une » pendant {JOURS_MISE_EN_AVANT} jours (option) : 2 € si l&apos;objet se loue
@@ -60,7 +56,7 @@ export default function TarifsPage() {
         <li>
           Abonnement Pro (professionnels) :{" "}
           {PRIX_ABONNEMENT_PRO.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} € par mois, sans
-          engagement. Annonces sans limite de durée, commission propriétaire de 10 % au lieu de 15 %, badge
+          engagement. Commission propriétaire de 5 % au lieu de 10 %, badge
           « Pro » et une mise « À la une » offerte tous les 30 jours.
         </li>
         <li>

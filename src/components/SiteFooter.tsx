@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LogoIcone } from "@/components/Logo";
 import { CATEGORIES } from "@/lib/categories";
+import { EMAIL_CONTACT, HORAIRES_TELEPHONE, TELEPHONE_AFFICHE, TELEPHONE_LIEN } from "@/lib/contactSite";
 
 // Pied de page (refait le 22 octobre 2026) :
 // - « Un projet ? » : on part du besoin du visiteur (déménager, recevoir…)
@@ -182,6 +183,17 @@ export function SiteFooter() {
         <div>
           <h2 className={titreColonne}>Restons en contact</h2>
           <ul className="mt-3 space-y-2 text-sm">
+            <li>
+              <a href={TELEPHONE_LIEN} className={lien}>
+                {TELEPHONE_AFFICHE}
+              </a>{" "}
+              ({HORAIRES_TELEPHONE})
+            </li>
+            <li>
+              <a href={`mailto:${EMAIL_CONTACT}`} className={lien}>
+                {EMAIL_CONTACT}
+              </a>
+            </li>
             <li>
               <Link href="/contact" className={lien}>
                 Écrire à l&apos;équipe
