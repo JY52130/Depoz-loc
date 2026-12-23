@@ -17,7 +17,7 @@ const QUESTIONS = [
   {
     question: "Quels sont les frais ?",
     reponse:
-      "10 % du montant de la location (1 € minimum) sont ajoutés au paiement du locataire, et 15 % sont prélevés sur le reversement au propriétaire (10 % avec l'abonnement Pro). Le passage par un commerçant relais ajoute 5 € à la charge du locataire. Si le propriétaire livre, le locataire paie le prix de livraison qu'il a fixé, et Dépôt Malin garde 10 % (0,50 € minimum) de ce prix.",
+      "5 % du montant de la location (1 € minimum) sont ajoutés au paiement du locataire, et 10 % sont prélevés sur le reversement au propriétaire (5 % avec l'abonnement Pro). Publier une annonce est gratuit, sans limite de durée. Le passage par un commerçant relais ajoute 5 € à la charge du locataire. Si le propriétaire livre, le locataire paie le prix de livraison qu'il a fixé, et Dépôt Malin garde 10 % (0,50 € minimum) de ce prix.",
   },
   {
     question: "Que se passe-t-il en cas de litige ou de dommage ?",
@@ -27,7 +27,7 @@ const QUESTIONS = [
   {
     question: "Puis-je louer et mettre en location en tant que professionnel ?",
     reponse:
-      "Oui, un compte unique suffit : le statut particulier ou professionnel se choisit lors de votre première mise en location (SIRET requis pour les professionnels). Les professionnels peuvent aussi prendre l'abonnement Pro, depuis leur espace membre, pour des annonces sans limite de durée et une commission réduite.",
+      "Oui, un compte unique suffit : le statut particulier ou professionnel se choisit lors de votre première mise en location (SIRET requis pour les professionnels). Les professionnels peuvent aussi prendre l'abonnement Pro, depuis leur espace membre, pour une commission réduite et un badge Pro.",
   },
   {
     question: "Comment faire connaître mon annonce plus vite ?",

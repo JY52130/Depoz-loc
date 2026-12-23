@@ -1,15 +1,14 @@
 // Abonnement Pro (décision du 6 octobre 2026) : réservé aux professionnels
 // (SIRET), payé chaque mois par Stripe (abonnement), résiliable à tout moment.
 // Avantages tant que l'abonnement est actif :
-// - annonces en ligne sans limite de durée ;
-// - commission propriétaire réduite (10 % au lieu de 15 %) ;
+// - commission propriétaire réduite (5 % au lieu de 10 %) ;
 // - badge « Pro » avec le nom de l'entreprise sur les annonces ;
 // - une mise « À la une » offerte tous les 30 jours.
 // Ce fichier ne doit dépendre ni de Prisma ni de Stripe (testé seul).
 import { TAUX_COMMISSION_PROPRIETAIRE } from "./constantesReservation";
 
 export const PRIX_ABONNEMENT_PRO = 14.9; // euros par mois
-export const TAUX_COMMISSION_PRO = 0.1;
+export const TAUX_COMMISSION_PRO = 0.05;
 export const JOURS_ENTRE_MISES_EN_AVANT_OFFERTES = 30;
 
 const MS_PAR_JOUR = 24 * 60 * 60 * 1000;
@@ -26,8 +25,12 @@ export function estProActif(membre: MembrePro | null | undefined, maintenant: Da
   );
 }
 
-/** Commission prélevée sur la location, selon l'abonnement du propriétaire. */
-export function tauxCommissionProprietaire(proprietaireProActif: boolean): number {
+/**
+ * Commission prélevée sur la location, selon l'abonnement du propriétaire.
+ * Pendant l'offre de lancement (voir offresLancement.ts), elle est de 0 %.
+ */
+export function tauxCommissionProprietaire(proprietaireProActif: boolean, offreLancement = false): number {
+  if (offreLancement) return 0;
   return proprietaireProActif ? TAUX_COMMISSION_PRO : TAUX_COMMISSION_PROPRIETAIRE;
 }
 

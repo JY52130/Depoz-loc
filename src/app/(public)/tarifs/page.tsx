@@ -1,28 +1,53 @@
+import Link from "next/link";
 import { FRAIS_POINT_RELAIS } from "@/lib/constantesReservation";
 import { COMMISSION_LIVRAISON_MINIMUM, TAUX_COMMISSION_LIVRAISON } from "@/lib/livraison";
-import { JOURS_GRATUITS, JOURS_PROLONGATION, PRIX_PROLONGATION } from "@/lib/dureeAnnonce";
 import { JOURS_MISE_EN_AVANT } from "@/lib/miseEnAvant";
 import { PRIX_ABONNEMENT_PRO } from "@/lib/abonnementPro";
 import { PRIX_VERIFICATION_IDENTITE } from "@/lib/verificationIdentite";
 import { FORMULES_PROMOTION, prixFormule } from "@/lib/promotionReseaux";
 import { TitreAvecMalin } from "@/components/Malin";
+import {
+  JOURS_A_LA_UNE_FONDATEUR,
+  JOURS_ESSAI_PRO,
+  MOIS_OFFRE_LANCEMENT,
+  NOMBRE_MEMBRES_FONDATEURS,
+  dateFinOffreLancement,
+  offreLancementActive,
+} from "@/lib/offresLancement";
+import { EMPLACEMENTS_BANDEAU } from "@/lib/bandeaux";
 
 export const metadata = { title: "Tarifs & commissions" };
 
 export default function TarifsPage() {
+  const offre = offreLancementActive();
+  const finOffre = dateFinOffreLancement();
   return (
     <main className="mx-auto max-w-4xl px-4 py-12">
       <TitreAvecMalin titre="Tarifs & commissions" pose="promotion" />
+      {offre && (
+        <section aria-labelledby="titre-offre" className="mt-6 rounded-2xl border-2 border-accent bg-accent-light p-5">
+          <h2 id="titre-offre" className="text-lg font-semibold text-ink">
+            Offre de lancement
+            {finOffre
+              ? ` jusqu'au ${finOffre.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}`
+              : ` : les ${MOIS_OFFRE_LANCEMENT} premiers mois`}
+          </h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-gray-800">
+            <li>0 % de commission pour les propriétaires sur toutes les locations.</li>
+            <li>
+              Les {NOMBRE_MEMBRES_FONDATEURS} premiers membres dont une annonce est validée reçoivent le badge « Membre
+              fondateur », {JOURS_A_LA_UNE_FONDATEUR} jours « À la une » et le badge « Identité vérifiée » offerts.
+            </li>
+            <li>Locataires : aucuns frais de service sur votre première location.</li>
+            <li>Professionnels : le premier mois de l&apos;abonnement Pro est offert ({JOURS_ESSAI_PRO} jours d&apos;essai).</li>
+          </ul>
+        </section>
+      )}
       <ul className="mt-6 space-y-2 text-gray-700">
-        <li>Frais de service locataire : 10 % du montant de la location (1 € minimum).</li>
-        <li>Commission propriétaire : 15 % du montant de la location.</li>
+        <li>Frais de service locataire : 5 % du montant de la location (1 € minimum).</li>
+        <li>Commission propriétaire : 10 % du montant de la location.</li>
         <li>
-          Inscription et publication d&apos;annonces : gratuites. Chaque annonce
-          est en ligne gratuitement {JOURS_GRATUITS} jours.
-        </li>
-        <li>
-          Prolongation d&apos;une annonce : {PRIX_PROLONGATION} € pour {JOURS_PROLONGATION} jours,
-          gratuite si l&apos;objet a déjà été loué.
+          Inscription et publication d&apos;annonces : gratuites, sans limite de durée.
         </li>
         <li>
           Annonce « À la une » pendant {JOURS_MISE_EN_AVANT} jours (option) : 2 € si l&apos;objet se loue
@@ -31,7 +56,7 @@ export default function TarifsPage() {
         <li>
           Abonnement Pro (professionnels) :{" "}
           {PRIX_ABONNEMENT_PRO.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} € par mois, sans
-          engagement. Annonces sans limite de durée, commission propriétaire de 10 % au lieu de 15 %, badge
+          engagement. Commission propriétaire de 5 % au lieu de 10 %, badge
           « Pro » et une mise « À la une » offerte tous les 30 jours.
         </li>
         <li>
@@ -47,6 +72,10 @@ export default function TarifsPage() {
         <li>
           Commerçant relais (optionnel) : {FRAIS_POINT_RELAIS} € par location,
           à la charge du locataire.
+        </li>
+        <li>
+          Commerçants : bandeau publicitaire sur le site à partir de {EMPLACEMENTS_BANDEAU.LISTE.prixSemaine} € la
+          semaine (<Link href="/annoncer" className="font-medium text-brand underline hover:text-brand-dark">voir les emplacements</Link>).
         </li>
         <li>
           Livraison par le propriétaire (optionnel) : prix fixé par le propriétaire pour l&apos;aller-retour,

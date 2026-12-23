@@ -23,6 +23,8 @@ type Props = {
   modesRemise: DeliveryMode[];
   relais: { id: string; nom: string; adresse: string; horaires: string | null }[];
   prixLivraison: number | null;
+  /** Offre de lancement : première location sans frais de service. */
+  fraisOfferts?: boolean;
   tarifs: {
     demiJournee?: number;
     journee?: number;
@@ -47,7 +49,7 @@ function aujourdhui(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-export function ReserverForm({ listingId, slug, modesRemise, relais, prixLivraison, tarifs }: Props) {
+export function ReserverForm({ listingId, slug, modesRemise, relais, prixLivraison, fraisOfferts = false, tarifs }: Props) {
   // Formules proposées selon les tarifs saisis par le propriétaire.
   const formules: FormuleLocation[] = [
     ...(tarifs.demiJournee != null ? (["demi_journee"] as const) : []),
@@ -81,7 +83,7 @@ export function ReserverForm({ listingId, slug, modesRemise, relais, prixLivrais
         periode.dateFin,
         tarifs,
       );
-      const frais = calculerFraisLocataire(montant);
+      const frais = calculerFraisLocataire(montant, fraisOfferts);
       const fraisRelais =
         modeRemise === "POINT_RELAIS" ? FRAIS_POINT_RELAIS : 0;
       const fraisLivraison =
@@ -99,7 +101,7 @@ export function ReserverForm({ listingId, slug, modesRemise, relais, prixLivrais
     } catch {
       return null;
     }
-  }, [formule, dateDebut, creneau, dateFin, nbSemaines, modeRemise, prixLivraison, tarifs]);
+  }, [formule, dateDebut, creneau, dateFin, nbSemaines, modeRemise, prixLivraison, fraisOfferts, tarifs]);
 
   return (
     <form
@@ -286,10 +288,14 @@ export function ReserverForm({ listingId, slug, modesRemise, relais, prixLivrais
             <p>
               Location {apercu.periode} : {apercu.montant} €
             </p>
-            <p>
-              Frais de service ({TAUX_FRAIS_LOCATAIRE * 100} %) : {apercu.frais}{" "}
-              €
-            </p>
+            {fraisOfferts ? (
+              <p>Frais de service : 0 € (offerts sur votre première location)</p>
+            ) : (
+              <p>
+                Frais de service ({TAUX_FRAIS_LOCATAIRE * 100} %) : {apercu.frais}{" "}
+                €
+              </p>
+            )}
             {apercu.fraisRelais > 0 && (
               <p>Frais commerçant relais : {apercu.fraisRelais} €</p>
             )}

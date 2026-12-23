@@ -19,6 +19,15 @@ import {
   trierMisesEnAvant,
 } from "../src/lib/miseEnAvant";
 import {
+  finOffreLancement,
+  lireDateOuverture,
+  offreLancementActive,
+  placeFondateurDisponible,
+  dateALaUneFondateur,
+  premiereLocationOfferte,
+} from "../src/lib/offresLancement";
+import { bandeauEnCours, dateFormulaire, lienBandeauValide } from "../src/lib/bandeaux";
+import {
   estProActif,
   finAvantagesPro,
   miseEnAvantOfferteDisponible,
@@ -85,8 +94,10 @@ assertEqual(
 );
 
 // --- Commissions (10 % locataire, 1 € minimum ; 15 % propriétaire) ---
-assertEqual(calculerFraisLocataire(25), 2.5, "frais locataire cafetière 25 €");
-assertEqual(arrondiCentimes(25 * TAUX_COMMISSION_PROPRIETAIRE), 3.75, "commission propriétaire 25 €");
+assertEqual(calculerFraisLocataire(25), 1.25, "frais locataire cafetière 25 € (5 %)");
+assertEqual(calculerFraisLocataire(40), 2, "frais locataire 40 € (5 %)");
+assertEqual(calculerFraisLocataire(25, true), 0, "première location offerte : 0 €");
+assertEqual(arrondiCentimes(25 * TAUX_COMMISSION_PROPRIETAIRE), 2.5, "commission propriétaire 25 € (10 %)");
 assertEqual(calculerFraisLocataire(5), 1, "frais locataire minimum 1 €");
 assertEqual(calculerFraisLocataire(0), 0, "pas de frais sur 0 €");
 
@@ -162,8 +173,7 @@ assertEqual(
 
 // --- Durée de mise en ligne des annonces (15 jours gratuits, +30 jours) ---
 const t0 = new Date("2026-10-05T10:00:00Z");
-assertEqual(finPeriodeGratuite(t0, false)?.toISOString(), "2026-10-20T10:00:00.000Z", "15 jours gratuits");
-assertEqual(finPeriodeGratuite(t0, true), null, "pas de limite pour un Pro");
+assertEqual(finPeriodeGratuite(), null, "publication sans limite de durée");
 assertEqual(
   dateApresProlongation(new Date("2026-10-08T10:00:00Z"), t0).toISOString(),
   "2026-11-07T10:00:00.000Z",
@@ -208,8 +218,9 @@ const pro = { statut: "PRO", proActifJusquau: new Date("2026-11-05T10:00:00Z") }
 assertEqual(estProActif(pro, t0), true, "Pro : abonnement en cours");
 assertEqual(estProActif({ ...pro, proActifJusquau: new Date("2026-10-01T00:00:00Z") }, t0), false, "Pro : abonnement terminé");
 assertEqual(estProActif({ statut: "PARTICULIER", proActifJusquau: null }, t0), false, "Pro : particulier");
-assertEqual(tauxCommissionProprietaire(true), 0.1, "Pro : commission 10 %");
-assertEqual(tauxCommissionProprietaire(false), TAUX_COMMISSION_PROPRIETAIRE, "non Pro : commission 15 %");
+assertEqual(tauxCommissionProprietaire(true), 0.05, "Pro : commission 5 %");
+assertEqual(tauxCommissionProprietaire(false), TAUX_COMMISSION_PROPRIETAIRE, "non Pro : commission 10 %");
+assertEqual(TAUX_COMMISSION_PROPRIETAIRE, 0.1, "commission propriétaire 10 %");
 assertEqual(normaliserSiret("732 829 320 00074"), "73282932000074", "SIRET : espaces retirés");
 assertEqual(siretValide("73282932000074"), true, "SIRET valide (clé de Luhn)");
 assertEqual(siretValide("73282932000075"), false, "SIRET : mauvaise clé refusée");
@@ -316,6 +327,39 @@ for (const c of CATEGORIES) {
   const ko = verifierMessageContact({ nom: "", email: "pas-un-email", sujet: "Inventé", message: "court" });
   assertEqual(ko.erreurs.length, 4, "contact : 4 erreurs");
   assertEqual(ko.valeur, null, "contact : rien enregistré si erreur");
+}
+
+// --- Offres de lancement ---
+{
+  const ouverture = lireDateOuverture("2026-11-15")!;
+  assertEqual(lireDateOuverture(undefined), null, "lancement : date vide");
+  assertEqual(lireDateOuverture("15/11/2026"), null, "lancement : format refusé");
+  assertEqual(finOffreLancement(ouverture).toISOString().slice(0, 10), "2027-02-15", "lancement : fin 3 mois après");
+  assertEqual(offreLancementActive(null), true, "lancement : active avant l'ouverture");
+  assertEqual(offreLancementActive(ouverture, new Date("2027-02-14T12:00:00Z")), true, "lancement : active pendant 3 mois");
+  assertEqual(offreLancementActive(ouverture, new Date("2027-02-15T00:00:00Z")), false, "lancement : terminée ensuite");
+  assertEqual(tauxCommissionProprietaire(false, true), 0, "lancement : 0 % particulier");
+  assertEqual(tauxCommissionProprietaire(true, true), 0, "lancement : 0 % Pro");
+  assertEqual(tauxCommissionProprietaire(false, false), 0.1, "lancement : 10 % après l'offre");
+  assertEqual(placeFondateurDisponible(99), true, "fondateur : 100e place libre");
+  assertEqual(placeFondateurDisponible(100), false, "fondateur : complet à 100");
+  const t = new Date("2026-12-12T10:00:00Z");
+  assertEqual(dateALaUneFondateur(null, t).toISOString(), "2027-01-11T10:00:00.000Z", "fondateur : 30 jours à la une");
+  assertEqual(premiereLocationOfferte(0, true), true, "locataire : 1re location offerte");
+  assertEqual(premiereLocationOfferte(1, true), false, "locataire : 2e location payante");
+  assertEqual(premiereLocationOfferte(0, false), false, "locataire : plus offert après l'offre");
+}
+
+// --- Bandeaux publicitaires ---
+{
+  const debut = dateFormulaire("2026-11-01")!;
+  const fin = dateFormulaire("2026-11-07", true)!;
+  assertEqual(dateFormulaire("2026-13-45"), null, "bandeau : date invalide");
+  assertEqual(bandeauEnCours({ actif: true, debut, fin }, new Date("2026-11-07T20:00:00Z")), true, "bandeau : dernier jour inclus");
+  assertEqual(bandeauEnCours({ actif: true, debut, fin }, new Date("2026-11-08T12:00:00Z")), false, "bandeau : terminé");
+  assertEqual(bandeauEnCours({ actif: false, debut, fin }, new Date("2026-11-03T12:00:00Z")), false, "bandeau : arrêté");
+  assertEqual(lienBandeauValide("https://garage-martin.fr"), "https://garage-martin.fr/", "bandeau : lien https");
+  assertEqual(lienBandeauValide("javascript:alert(1)"), null, "bandeau : lien javascript refusé");
 }
 
 console.log("Terminé.");
