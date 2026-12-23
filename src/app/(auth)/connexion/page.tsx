@@ -1,4 +1,4 @@
-import { Logo } from "@/components/Logo";
+import { CarteAuth, classeBouton, classeChamp } from "@/components/CarteAuth";
 import { connexion } from "../actions";
 
 export const metadata = {
@@ -13,27 +13,12 @@ export default async function ConnexionPage({
   const params = await searchParams;
 
   return (
-    <main className="flex min-h-screen flex-col items-center bg-gradient-to-b from-brand-50 to-white px-4 py-12">
-      <Logo />
-      <div className="mt-8 w-full max-w-sm rounded-2xl border bg-white p-8 shadow-lg shadow-brand/5">
-      <h1 className="mb-6 text-2xl font-bold">Connexion</h1>
-
-      {params.erreur && (
-        <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {params.erreur}
-        </p>
-      )}
-
+    <CarteAuth titre="Connexion" erreur={params.erreur}>
       <form action={connexion} className="flex flex-col gap-4">
         <input type="hidden" name="redirect" value={params.redirect ?? ""} />
         <label className="flex flex-col gap-1 text-sm">
           Email
-          <input
-            type="email"
-            name="email"
-            required
-            className="rounded-lg border px-3 py-2"
-          />
+          <input type="email" name="email" required autoComplete="email" className={classeChamp} />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           Mot de passe
@@ -42,24 +27,26 @@ export default async function ConnexionPage({
             name="password"
             required
             minLength={8}
-            className="rounded-lg border px-3 py-2"
+            autoComplete="current-password"
+            className={classeChamp}
           />
         </label>
-        <button
-          type="submit"
-          className="rounded-lg bg-brand px-4 py-2 font-medium text-white transition-colors hover:bg-brand-dark"
-        >
+        <button type="submit" className={classeBouton}>
           Se connecter
         </button>
       </form>
 
-      <p className="mt-4 text-sm text-gray-600">
+      <p className="mt-4 text-sm text-gray-700">
+        <a href="/mot-de-passe-oublie" className="underline">
+          Mot de passe oublié ?
+        </a>
+      </p>
+      <p className="mt-2 text-sm text-gray-700">
         Pas encore de compte ?{" "}
         <a href="/inscription" className="underline">
           Créer un compte
         </a>
       </p>
-      </div>
-    </main>
+    </CarteAuth>
   );
 }
