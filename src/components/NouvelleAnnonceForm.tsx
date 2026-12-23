@@ -117,8 +117,29 @@ export function NouvelleAnnonceForm({
     setDisponibilites((prev) => prev.filter((_, i) => i !== index));
   }
 
+  // Vérifie dans le navigateur ce que le serveur refuserait, pour que la
+  // personne ne perde pas tout ce qu'elle a déjà saisi.
+  const [erreurAvantEnvoi, setErreurAvantEnvoi] = useState<string | null>(null);
+  function verifierAvantEnvoi(e: React.FormEvent<HTMLFormElement>) {
+    const donnees = new FormData(e.currentTarget);
+    const erreurs: string[] = [];
+    const tarifs = ["prixDemiJournee", "prixJournee", "prixSemaine", "prixMois"];
+    if (!tarifs.some((t) => Number(donnees.get(t)) > 0)) {
+      erreurs.push("Indiquez au moins un tarif (demi-journée, journée, semaine ou mois).");
+    }
+    if (donnees.getAll("modesRemise").length === 0) {
+      erreurs.push("Cochez au moins un mode de remise.");
+    }
+    if (erreurs.length > 0) {
+      e.preventDefault();
+      setErreurAvantEnvoi(erreurs.join(" "));
+    } else {
+      setErreurAvantEnvoi(null);
+    }
+  }
+
   return (
-    <form action={creerAnnonce} className="flex max-w-2xl flex-col gap-8">
+    <form action={creerAnnonce} onSubmit={verifierAvantEnvoi} className="flex max-w-2xl flex-col gap-8">
       {/* Champs cachés alimentés par l'état React */}
       <input type="hidden" name="photos" value={JSON.stringify(photos)} />
       <input
@@ -294,7 +315,14 @@ export function NouvelleAnnonceForm({
                 className="rounded-lg border px-3 py-2"
               />
             </label>
-            <button
+            <div aria-live="assertive">
+        {erreurAvantEnvoi && (
+          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+            {erreurAvantEnvoi}
+          </p>
+        )}
+      </div>
+      <button
               type="button"
               onClick={estimerViaIA}
               disabled={estimationEnCours}
