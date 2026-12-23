@@ -2,7 +2,7 @@ import { CarteAuth, classeBouton, classeChamp } from "@/components/CarteAuth";
 import { demanderNouveauMotDePasse } from "../actions";
 
 export const metadata = {
-  title: "Mot de passe oublié — Dépôt Malin",
+  title: "Mot de passe oublié",
 };
 
 export default async function Page({

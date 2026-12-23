@@ -14,6 +14,7 @@ import { IdeesObjets } from "@/components/IdeesObjets";
 import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { PromotionReseaux } from "@/components/PromotionReseaux";
 import { mettreEnAvant, mettreEnAvantOffert, modifierModesRemise, prolongerAnnonce } from "./actions";
+import { formatEuros } from "@/lib/formatEuros";
 
 export const metadata = { title: "Mes annonces" };
 
@@ -140,7 +141,7 @@ export default async function MesAnnoncesPage({ searchParams }: Props) {
                   </p>
                 </div>
                 <p className="text-sm text-gray-600">
-                  Caution : {annonce.montantCaution?.toString()} €
+                  Caution : {formatEuros(annonce.montantCaution)}
                 </p>
               </div>
               {annonce.statut === "EN_LIGNE" && annonce.enLigneJusquau && (

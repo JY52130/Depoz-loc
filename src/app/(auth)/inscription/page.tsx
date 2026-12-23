@@ -2,7 +2,7 @@ import { CarteAuth, classeBouton, classeChamp } from "@/components/CarteAuth";
 import { inscription } from "../actions";
 
 export const metadata = {
-  title: "Créer un compte — Dépôt Malin",
+  title: "Créer un compte",
 };
 
 export default async function InscriptionPage({

@@ -47,6 +47,7 @@ export default async function RecherchePage({ searchParams }: Props) {
         <input
           type="text"
           name="q"
+          aria-label="Objet recherché"
           defaultValue={params.q}
           placeholder="Rechercher un objet…"
           className="rounded-lg border px-3 py-2 text-sm"
@@ -54,6 +55,7 @@ export default async function RecherchePage({ searchParams }: Props) {
         <input
           type="text"
           name="ville"
+          aria-label="Ville"
           defaultValue={params.ville}
           placeholder="Ville"
           className="rounded-lg border px-3 py-2 text-sm"
@@ -61,11 +63,12 @@ export default async function RecherchePage({ searchParams }: Props) {
         <input
           type="number"
           name="prixMax"
+          aria-label="Prix maximum par jour, en euros"
           defaultValue={params.prixMax}
           placeholder="Prix max /jour"
           className="w-36 rounded-lg border px-3 py-2 text-sm"
         />
-        <select name="mode" defaultValue={params.mode ?? ""} className="rounded-lg border px-3 py-2 text-sm">
+        <select name="mode" aria-label="Mode de remise" defaultValue={params.mode ?? ""} className="rounded-lg border px-3 py-2 text-sm">
           <option value="">Tous modes de remise</option>
           <option value="P2P">Main à main</option>
           <option value="POINT_RELAIS">Commerçant relais</option>
@@ -79,7 +82,7 @@ export default async function RecherchePage({ searchParams }: Props) {
       <p className="mt-4 text-sm text-gray-500">
         {rechercheGeolocalisee
           ? `Recherche géolocalisée dans un rayon de ${rayon} km.`
-          : "Astuce : ajoutez ?lat=…&lng=…&rayon=… à l'URL pour une recherche « près de chez moi » (PostGIS)."}
+          : null}
       </p>
 
       {resultats.length === 0 ? (

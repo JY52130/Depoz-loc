@@ -19,8 +19,7 @@ export default async function NouvelleAnnoncePage({ searchParams }: Props) {
     <div>
       <h1 className="text-2xl font-semibold">Créer une annonce</h1>
       <p className="mt-2 text-gray-600">
-        Parcours en plusieurs sections (section 6.2 de la base de
-        connaissance). Votre annonce sera soumise à modération avant d&apos;être
+        Votre annonce sera soumise à modération avant d&apos;être
         visible publiquement.
       </p>
 

@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { enregistrerNouveauMotDePasse } from "../actions";
 
 export const metadata = {
-  title: "Nouveau mot de passe — Dépôt Malin",
+  title: "Nouveau mot de passe",
 };
 
 export default async function Page({

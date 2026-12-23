@@ -1,7 +1,7 @@
 import { CarteAuth } from "@/components/CarteAuth";
 
 export const metadata = {
-  title: "Confirmez votre adresse email — Dépôt Malin",
+  title: "Confirmez votre adresse email",
 };
 
 export default function Page() {

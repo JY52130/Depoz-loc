@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe/client";
 import { getOrCreateUser } from "@/lib/getOrCreateUser";
 import { PaiementForm } from "@/components/PaiementForm";
+import { formatEuros } from "@/lib/formatEuros";
 
 export const metadata = { title: "Paiement de la réservation" };
 
@@ -43,10 +44,10 @@ export default async function PaiementPage({ params }: Props) {
       <div className="mt-4 rounded-lg bg-gray-50 p-4 text-sm">
         <p>{booking.listing.titre}</p>
         <p className="mt-1 text-gray-600">
-          Total à payer : {booking.transaction.montantTotal.toString()} €
+          Total à payer : {formatEuros(booking.transaction.montantTotal)}
         </p>
         <p className="mt-1 text-gray-600">
-          Caution (empreinte, non débitée) : {booking.montantCaution.toString()} €
+          Caution (empreinte, non débitée) : {formatEuros(booking.montantCaution)}
         </p>
       </div>
 

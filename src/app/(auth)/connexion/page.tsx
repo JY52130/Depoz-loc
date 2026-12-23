@@ -2,7 +2,7 @@ import { CarteAuth, classeBouton, classeChamp } from "@/components/CarteAuth";
 import { connexion } from "../actions";
 
 export const metadata = {
-  title: "Connexion — Dépôt Malin",
+  title: "Connexion",
 };
 
 export default async function ConnexionPage({

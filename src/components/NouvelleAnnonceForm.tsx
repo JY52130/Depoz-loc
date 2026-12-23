@@ -163,8 +163,8 @@ export function NouvelleAnnonceForm({
       <section>
         <h2 className="text-lg font-semibold">2. Localisation</h2>
         <p className="mt-1 text-sm text-gray-500">
-          Utilisée pour le géocodage (recherche « près de chez moi ») —
-          France métropolitaine uniquement.
+          Elle sert à montrer votre annonce aux personnes qui cherchent près
+          de chez vous. Votre adresse exacte n&apos;est jamais affichée.
         </p>
         <div className="mt-3 grid grid-cols-2 gap-4">
           <label className="col-span-2 flex flex-col gap-1 text-sm">
@@ -184,12 +184,16 @@ export function NouvelleAnnonceForm({
 
       <section>
         <h2 className="text-lg font-semibold">3. Photos</h2>
+        <label htmlFor="photos-annonce" className="mt-3 block text-sm">
+          Ajouter des photos (une ou plusieurs)
+        </label>
         <input
+          id="photos-annonce"
           type="file"
           accept="image/*"
           multiple
           onChange={(e) => gererUploadPhotos(e.target.files)}
-          className="mt-3 text-sm"
+          className="mt-1 text-sm"
         />
         {uploadEnCours && <p className="mt-2 text-sm text-gray-500">Envoi en cours…</p>}
         {erreurUpload && <p className="mt-2 text-sm text-red-600">{erreurUpload}</p>}
@@ -236,6 +240,7 @@ export function NouvelleAnnonceForm({
             <div key={i} className="flex items-center gap-2">
               <input
                 type="date"
+                aria-label={`Période ${i + 1} : premier jour disponible`}
                 value={d.debut}
                 onChange={(e) => majDisponibilite(i, "debut", e.target.value)}
                 className="rounded-lg border px-3 py-2 text-sm"
@@ -243,6 +248,7 @@ export function NouvelleAnnonceForm({
               <span className="text-sm text-gray-500">au</span>
               <input
                 type="date"
+                aria-label={`Période ${i + 1} : dernier jour disponible`}
                 value={d.fin}
                 onChange={(e) => majDisponibilite(i, "fin", e.target.value)}
                 className="rounded-lg border px-3 py-2 text-sm"
