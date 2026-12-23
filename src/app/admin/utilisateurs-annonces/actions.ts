@@ -5,6 +5,7 @@ import { exigerAdmin } from "@/lib/exigerAdmin";
 import { prisma } from "@/lib/prisma";
 import { finPeriodeGratuite } from "@/lib/dureeAnnonce";
 import { dateALaUneFondateur, placeFondateurDisponible } from "@/lib/offresLancement";
+import { notifierAnnonceValidee } from "@/lib/email/notifications";
 
 export async function approuverAnnonce(formData: FormData) {
   await exigerAdmin();
@@ -13,7 +14,10 @@ export async function approuverAnnonce(formData: FormData) {
     where: { id: listingId },
     select: {
       misEnAvantJusquau: true,
-      proprietaire: { select: { id: true, statut: true, proActifJusquau: true, fondateurLe: true } },
+      titre: true,
+      slug: true,
+      statut: true,
+      proprietaire: { select: { id: true, email: true, statut: true, proActifJusquau: true, fondateurLe: true } },
     },
   });
   if (!annonce) return;
@@ -43,6 +47,16 @@ export async function approuverAnnonce(formData: FormData) {
   revalidatePath("/admin/utilisateurs-annonces");
   // Met à jour tout de suite les pages publiques (catégories, villes, fiches).
   revalidatePath("/", "layout");
+
+  // Email au propriétaire seulement à la première validation.
+  if (annonce.statut === "EN_ATTENTE_MODERATION") {
+    await notifierAnnonceValidee({
+      emailProprietaire: annonce.proprietaire.email,
+      titreAnnonce: annonce.titre,
+      slug: annonce.slug,
+      devientFondateur,
+    });
+  }
 }
 
 export async function rejeterAnnonce(formData: FormData) {
