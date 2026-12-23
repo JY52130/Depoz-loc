@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { LogoIcone } from "@/components/Logo";
 import { CATEGORIES } from "@/lib/categories";
+import { trouverCommune } from "@/lib/communes";
+import { slugify } from "@/lib/slugify";
 import { EMAIL_CONTACT, HORAIRES_TELEPHONE, TELEPHONE_AFFICHE, TELEPHONE_LIEN } from "@/lib/contactSite";
 
 // Pied de page (refait le 22 octobre 2026) :
@@ -45,7 +47,8 @@ const PROJETS: { titre: string; conseil: string; categories: string[] }[] = [
 
 const nomCategorie = (slug: string) => CATEGORIES.find((c) => c.slug === slug)?.nom ?? slug;
 
-// Saint-Dizier et les communes à moins de 20 km environ.
+// Saint-Dizier et les communes autour, puis les grandes villes du département
+// (chaque lien mène à sa page « Location entre particuliers à … »).
 const COMMUNES = [
   "Saint-Dizier",
   "Ancerville",
@@ -55,6 +58,9 @@ const COMMUNES = [
   "Hallignicourt",
   "Perthes",
   "Wassy",
+  "Joinville",
+  "Chaumont",
+  "Langres",
 ];
 
 const liensAide = [
@@ -131,11 +137,23 @@ export function SiteFooter() {
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           {COMMUNES.map((commune) => (
             <li key={commune}>
-              <Link href={rechercher({ ville: commune })} className={lien}>
+              <Link
+                href={
+                  trouverCommune(slugify(commune))
+                    ? `/location-entre-particuliers/${slugify(commune)}`
+                    : rechercher({ ville: commune })
+                }
+                className={lien}
+              >
                 {commune}
               </Link>
             </li>
           ))}
+          <li>
+            <Link href="/location-entre-particuliers" className={`${lien} font-semibold`}>
+              Toutes les communes
+            </Link>
+          </li>
         </ul>
       </section>
 

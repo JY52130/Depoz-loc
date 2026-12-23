@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 import { annonceVisible } from "@/lib/dureeAnnonce";
+import { COMMUNES } from "@/lib/communes";
 
 // Sitemap dynamique (section 12.2) : pages statiques + catégories +
 // catégorie×ville + fiches annonce en ligne.
@@ -21,6 +22,7 @@ const pagesStatiques = [
   "/blog",
   "/faq",
   "/contact",
+  "/location-entre-particuliers",
   "/cgu",
   "/cgv",
   "/mentions-legales",
@@ -68,6 +70,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }))
   );
 
+  // Pages « Location entre particuliers à [commune] » (référencement local).
+  const entreesCommunes: MetadataRoute.Sitemap = COMMUNES.map((c) => ({
+    url: `${siteUrl}/location-entre-particuliers/${c.slug}`,
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+
   const entreesAnnonces: MetadataRoute.Sitemap = listings.map((listing) => ({
     url: `${siteUrl}/annonce/${listing.slug}`,
     lastModified: listing.updatedAt,
@@ -75,5 +84,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
-  return [...entreesStatiques, ...entreesCategories, ...entreesCategorieVille, ...entreesAnnonces];
+  return [...entreesStatiques, ...entreesCategories, ...entreesCommunes, ...entreesCategorieVille, ...entreesAnnonces];
 }

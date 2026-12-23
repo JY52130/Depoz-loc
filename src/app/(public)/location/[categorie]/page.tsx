@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { slugify } from "@/lib/slugify";
 import { BandeauPub } from "@/components/BandeauPub";
 import { annonceVisible } from "@/lib/dureeAnnonce";
 import { BadgeALaUne, classeCarte } from "@/components/BadgeALaUne";
@@ -77,7 +78,7 @@ export default async function CategoriePage({ params }: Props) {
                 v.ville && (
                   <Link
                     key={v.ville}
-                    href={`/location/${cat.slug}/${v.ville.toLowerCase().replace(/\s+/g, "-")}`}
+                    href={`/location/${cat.slug}/${slugify(v.ville)}`}
                     className="rounded-lg border px-3 py-1 text-sm hover:bg-gray-50"
                   >
                     {v.ville}
