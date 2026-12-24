@@ -10,6 +10,7 @@ import { offreLancementActive, premiereLocationOfferte } from "@/lib/offresLance
 import { createClient } from "@/lib/supabase/server";
 import { estProActif } from "@/lib/abonnementPro";
 import { estIdentiteVerifiee } from "@/lib/verificationIdentite";
+import { formatEuros } from "@/lib/formatEuros";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -161,13 +162,13 @@ export default async function AnnoncePage({ params, searchParams }: Props) {
           <div className="mt-6 rounded-xl border bg-white p-4 shadow-sm">
             <h2 className="font-medium">Tarifs</h2>
             <ul className="mt-2 space-y-1 text-sm text-gray-700">
-              {listing.prixDemiJournee != null && <li>Demi-journée : {listing.prixDemiJournee.toString()} €</li>}
-              {listing.prixJournee != null && <li>Journée : {listing.prixJournee.toString()} €</li>}
-              {listing.prixSemaine != null && <li>Semaine : {listing.prixSemaine.toString()} €</li>}
-              {listing.prixMois != null && <li>Mois : {listing.prixMois.toString()} €</li>}
+              {listing.prixDemiJournee != null && <li>Demi-journée : {formatEuros(listing.prixDemiJournee)}</li>}
+              {listing.prixJournee != null && <li>Journée : {formatEuros(listing.prixJournee)}</li>}
+              {listing.prixSemaine != null && <li>Semaine : {formatEuros(listing.prixSemaine)}</li>}
+              {listing.prixMois != null && <li>Mois : {formatEuros(listing.prixMois)}</li>}
             </ul>
             <p className="mt-3 text-sm text-gray-700">
-              Caution demandée : <strong>{listing.montantCaution?.toString()} €</strong>
+              Caution demandée : <strong>{formatEuros(listing.montantCaution)}</strong>
             </p>
           </div>
 

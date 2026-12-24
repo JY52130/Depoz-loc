@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { resoudreLitigeAction } from "./actions";
+import { formatEuros } from "@/lib/formatEuros";
 
 export const metadata = { title: "Litiges" };
 
@@ -46,7 +47,7 @@ export default async function AdminLitigesPage({ searchParams }: Props) {
                 Locataire : {litige.booking.locataire.email} · Propriétaire : {litige.booking.proprietaire.email}
               </p>
               <p className="mt-1 text-sm text-gray-500">
-                Caution disponible : {litige.booking.montantCaution.toString()} €
+                Caution disponible : {formatEuros(litige.booking.montantCaution)}
               </p>
 
               {litige.statut === "OUVERT" ? (

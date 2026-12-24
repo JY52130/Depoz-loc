@@ -120,3 +120,31 @@ export async function notifierMessageContact(params: { nom: string; email: strin
     html: `<p>Message de ${echapperHtml(params.nom)} (${echapperHtml(params.email)}) :</p><p style="white-space:pre-line">${echapperHtml(params.message)}</p><p>À retrouver dans le back-office, rubrique Messages.</p>`,
   });
 }
+
+const ADRESSE_SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.depot-malin.fr").replace(/\/+$/, "");
+
+/** Prévient l'administrateur qu'une annonce attend sa validation. */
+export async function notifierAnnonceAModerer(params: { titreAnnonce: string; ville?: string | null }) {
+  await envoyerEmail({
+    to: ADMIN_EMAIL,
+    subject: "Nouvelle annonce à valider",
+    html: `<p>Une nouvelle annonce attend votre validation : « ${echapperHtml(params.titreAnnonce)} »${params.ville ? ` à ${echapperHtml(params.ville)}` : ""}.</p><p><a href="${ADRESSE_SITE}/admin/utilisateurs-annonces">Ouvrir la modération</a></p>`,
+  });
+}
+
+/** Prévient le propriétaire que son annonce est en ligne. */
+export async function notifierAnnonceValidee(params: {
+  emailProprietaire: string;
+  titreAnnonce: string;
+  slug: string;
+  devientFondateur: boolean;
+}) {
+  const fondateur = params.devientFondateur
+    ? `<p>Bonne nouvelle : vous faites partie des 100 premiers membres. Vous recevez le badge « Membre fondateur », 30 jours « À la une » et la vérification d'identité offerte.</p>`
+    : "";
+  await envoyerEmail({
+    to: params.emailProprietaire,
+    subject: "Votre annonce est en ligne sur Dépôt Malin",
+    html: `<p>Votre annonce « ${echapperHtml(params.titreAnnonce)} » a été validée : elle est maintenant visible par tous.</p>${fondateur}<p><a href="${ADRESSE_SITE}/annonce/${encodeURIComponent(params.slug)}">Voir mon annonce</a></p>`,
+  });
+}

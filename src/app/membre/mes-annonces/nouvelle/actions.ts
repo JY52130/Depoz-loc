@@ -8,6 +8,7 @@ import { calculerCaution, AGES_MATERIEL, type AgeMateriel } from "@/lib/caution"
 import { geocoderAdresse } from "@/lib/geocodage";
 import { genererSlugAnnonce } from "@/lib/slugify";
 import { lireModesRemise } from "@/lib/livraison";
+import { notifierAnnonceAModerer } from "@/lib/email/notifications";
 
 function nombreOptionnel(formData: FormData, champ: string): number | undefined {
   const valeur = formData.get(champ);
@@ -111,6 +112,8 @@ export async function creerAnnonce(formData: FormData) {
       },
     },
   });
+
+  await notifierAnnonceAModerer({ titreAnnonce: listing.titre, ville: listing.ville });
 
   revalidatePath("/membre/mes-annonces");
   redirect(`/membre/mes-annonces?creee=${listing.slug}`);

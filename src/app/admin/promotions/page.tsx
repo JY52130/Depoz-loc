@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { FORMULES_PROMOTION } from "@/lib/promotionReseaux";
 import { marquerPromotionPubliee } from "./actions";
+import { formatEuros } from "@/lib/formatEuros";
 
 export const metadata = { title: "Promotions réseaux sociaux" };
 
@@ -62,7 +63,7 @@ export default async function AdminPromotionsPage({ searchParams }: Props) {
                   </Link>
                 </p>
                 <p className="text-gray-700">
-                  {FORMULES_PROMOTION[p.formule].nom} · {p.montant.toString()} € · payée le {dateCourte(p.createdAt)}
+                  {FORMULES_PROMOTION[p.formule].nom} · {formatEuros(p.montant)} · payée le {dateCourte(p.createdAt)}
                   {p.listing.ville && ` · ${p.listing.ville}`} · {p.user.email}
                 </p>
                 <form action={marquerPromotionPubliee} className="mt-3 flex flex-wrap items-end gap-2">
