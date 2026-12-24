@@ -27,10 +27,11 @@ export function estProActif(membre: MembrePro | null | undefined, maintenant: Da
 
 /**
  * Commission prélevée sur la location, selon l'abonnement du propriétaire.
- * Pendant l'offre de lancement (voir offresLancement.ts), elle est de 0 %.
+ * `commissionOfferte` : propriétaire « Membre fondateur » pendant l'offre de
+ * lancement (voir commissionOfferteAuFondateur dans offresLancement.ts) : 0 %.
  */
-export function tauxCommissionProprietaire(proprietaireProActif: boolean, offreLancement = false): number {
-  if (offreLancement) return 0;
+export function tauxCommissionProprietaire(proprietaireProActif: boolean, commissionOfferte = false): number {
+  if (commissionOfferte) return 0;
   return proprietaireProActif ? TAUX_COMMISSION_PRO : TAUX_COMMISSION_PROPRIETAIRE;
 }
 

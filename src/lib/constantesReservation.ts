@@ -18,11 +18,11 @@ export const TAUX_COMMISSION_PROPRIETAIRE = 0.1;
 export const FRAIS_LOCATAIRE_MINIMUM = 1;
 
 /**
- * Frais de service du locataire. `offerts` : première location pendant
- * l'offre de lancement (voir offresLancement.ts), aucuns frais.
+ * Frais de service du locataire, dus dès la première location : ils
+ * couvrent les frais Stripe du paiement (décision du 24 décembre 2026).
  */
-export function calculerFraisLocataire(montantLocation: number, offerts = false): number {
-  if (montantLocation <= 0 || offerts) return 0;
+export function calculerFraisLocataire(montantLocation: number): number {
+  if (montantLocation <= 0) return 0;
   return Math.max(FRAIS_LOCATAIRE_MINIMUM, arrondiCentimes(montantLocation * TAUX_FRAIS_LOCATAIRE));
 }
 

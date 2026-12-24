@@ -1,9 +1,11 @@
-// Offres de lancement (décisions du 22 octobre et du 12 décembre 2026) :
-// - commission propriétaire à 0 % pendant les 3 premiers mois du site ;
-// - « Membre fondateur » : les 100 premiers membres dont une annonce est
-//   validée reçoivent un badge, 30 jours « À la une » et le badge
-//   « Identité vérifiée » offerts ;
-// - locataires : aucuns frais de service sur leur première location ;
+// Offres de lancement (décisions du 22 octobre, du 12 et du 24 décembre 2026) :
+// - « Membre fondateur » : les 30 premiers membres dont une annonce est
+//   validée reçoivent un badge, 30 jours « À la une », le badge
+//   « Identité vérifiée » offert, et 0 % de commission propriétaire
+//   pendant les 3 premiers mois du site ;
+// - les locataires paient les frais de service (5 %, 1 € minimum) dès leur
+//   première location : ils couvrent les frais Stripe, l'offre ne coûte
+//   donc rien à Dépôt Malin (décision du 24 décembre 2026) ;
 // - premier mois de l'abonnement Pro offert (essai gratuit Stripe) pendant
 //   les 3 premiers mois.
 // La date d'ouverture se règle dans Vercel (variable DATE_OUVERTURE_SITE,
@@ -13,7 +15,7 @@
 // Ce fichier ne doit dépendre ni de Prisma ni de Stripe (testé seul).
 
 export const MOIS_OFFRE_LANCEMENT = 3;
-export const NOMBRE_MEMBRES_FONDATEURS = 100;
+export const NOMBRE_MEMBRES_FONDATEURS = 30;
 export const JOURS_ESSAI_PRO = 30;
 export const JOURS_A_LA_UNE_FONDATEUR = 30;
 
@@ -26,11 +28,14 @@ export function dateALaUneFondateur(misEnAvantJusquau: Date | null, maintenant: 
 }
 
 /**
- * Vrai si le locataire ne paie pas de frais de service : offre de lancement
- * en cours et aucune location déjà payée par lui.
+ * Vrai si le propriétaire ne paie pas de commission : il est « Membre
+ * fondateur » et l'offre de lancement est en cours.
  */
-export function premiereLocationOfferte(nombreLocationsPayees: number, offreActive: boolean = offreLancementActive()): boolean {
-  return offreActive && nombreLocationsPayees === 0;
+export function commissionOfferteAuFondateur(
+  fondateurLe: Date | null | undefined,
+  offreActive: boolean = offreLancementActive()
+): boolean {
+  return offreActive && fondateurLe != null;
 }
 
 /** Lit la date d'ouverture (AAAA-MM-JJ) ; null si vide ou invalide. */

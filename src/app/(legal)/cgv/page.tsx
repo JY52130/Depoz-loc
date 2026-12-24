@@ -24,15 +24,15 @@ export default function Page() {
           n&apos;assure aucun transport.
         </p>
         <p>
-          Offre de lancement : pendant les trois premiers mois suivant
-          l&apos;ouverture du site, la commission du propriétaire sur le
-          montant de la location est de 0 %. Les cent premiers membres dont
-          une annonce est validée reçoivent le badge « Membre fondateur »,
-          trente jours de mise « À la une » et la vérification
-          d&apos;identité offerts. Pendant la même période, le locataire ne
-          paie pas de frais de service sur sa première location, et
-          le premier mois d&apos;un premier abonnement Pro est offert ; il
-          peut être résilié avant la fin de ce mois sans frais.
+          Offre de lancement : les trente premiers membres dont une annonce
+          est validée reçoivent le badge « Membre fondateur », trente jours
+          de mise « À la une » et la vérification d&apos;identité offerts.
+          Pendant les trois premiers mois suivant l&apos;ouverture du site,
+          la commission de ces membres fondateurs sur le montant de la
+          location est de 0 %. Pendant la même période, le premier mois
+          d&apos;un premier abonnement Pro est offert ; il peut être résilié
+          avant la fin de ce mois sans frais. Les frais de service du
+          locataire s&apos;appliquent dès sa première location.
         </p>
 
         <h2 className="text-lg font-semibold text-black">2. Caution</h2>

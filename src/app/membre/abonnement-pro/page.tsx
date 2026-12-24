@@ -61,7 +61,7 @@ export default async function AbonnementProPage({ searchParams }: Props) {
           <li>
             Commission réduite sur vos locations : {pourcent(TAUX_COMMISSION_PRO)} au lieu de{" "}
             {pourcent(TAUX_COMMISSION_PROPRIETAIRE)}
-            {offreLancement && " (0 % pour tous pendant l'offre de lancement)"}.
+            {offreLancement && " (0 % pour les membres fondateurs pendant l'offre de lancement)"}.
           </li>
           <li>Badge « Pro » avec le nom de votre entreprise sur vos annonces.</li>
           <li>Une mise « À la une » offerte tous les {JOURS_ENTRE_MISES_EN_AVANT_OFFERTES} jours.</li>

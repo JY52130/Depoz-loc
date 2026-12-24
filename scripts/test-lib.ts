@@ -24,7 +24,7 @@ import {
   offreLancementActive,
   placeFondateurDisponible,
   dateALaUneFondateur,
-  premiereLocationOfferte,
+  commissionOfferteAuFondateur,
 } from "../src/lib/offresLancement";
 import { bandeauEnCours, dateFormulaire, lienBandeauValide } from "../src/lib/bandeaux";
 import {
@@ -96,7 +96,7 @@ assertEqual(
 // --- Commissions (10 % locataire, 1 € minimum ; 15 % propriétaire) ---
 assertEqual(calculerFraisLocataire(25), 1.25, "frais locataire cafetière 25 € (5 %)");
 assertEqual(calculerFraisLocataire(40), 2, "frais locataire 40 € (5 %)");
-assertEqual(calculerFraisLocataire(25, true), 0, "première location offerte : 0 €");
+assertEqual(calculerFraisLocataire(10), 1, "frais locataire dès la 1re location : 1 € minimum");
 assertEqual(arrondiCentimes(25 * TAUX_COMMISSION_PROPRIETAIRE), 2.5, "commission propriétaire 25 € (10 %)");
 assertEqual(calculerFraisLocataire(5), 1, "frais locataire minimum 1 €");
 assertEqual(calculerFraisLocataire(0), 0, "pas de frais sur 0 €");
@@ -338,16 +338,17 @@ for (const c of CATEGORIES) {
   assertEqual(offreLancementActive(null), true, "lancement : active avant l'ouverture");
   assertEqual(offreLancementActive(ouverture, new Date("2027-02-14T12:00:00Z")), true, "lancement : active pendant 3 mois");
   assertEqual(offreLancementActive(ouverture, new Date("2027-02-15T00:00:00Z")), false, "lancement : terminée ensuite");
-  assertEqual(tauxCommissionProprietaire(false, true), 0, "lancement : 0 % particulier");
-  assertEqual(tauxCommissionProprietaire(true, true), 0, "lancement : 0 % Pro");
-  assertEqual(tauxCommissionProprietaire(false, false), 0.1, "lancement : 10 % après l'offre");
-  assertEqual(placeFondateurDisponible(99), true, "fondateur : 100e place libre");
-  assertEqual(placeFondateurDisponible(100), false, "fondateur : complet à 100");
+  assertEqual(tauxCommissionProprietaire(false, true), 0, "lancement : 0 % fondateur particulier");
+  assertEqual(tauxCommissionProprietaire(true, true), 0, "lancement : 0 % fondateur Pro");
+  assertEqual(tauxCommissionProprietaire(false, false), 0.1, "lancement : 10 % hors fondateur");
+  const fondeLe = new Date("2026-12-20T10:00:00Z");
+  assertEqual(commissionOfferteAuFondateur(fondeLe, true), true, "fondateur : 0 % pendant l'offre");
+  assertEqual(commissionOfferteAuFondateur(null, true), false, "non fondateur : commission normale pendant l'offre");
+  assertEqual(commissionOfferteAuFondateur(fondeLe, false), false, "fondateur : commission normale après l'offre");
+  assertEqual(placeFondateurDisponible(29), true, "fondateur : 30e place libre");
+  assertEqual(placeFondateurDisponible(30), false, "fondateur : complet à 30");
   const t = new Date("2026-12-12T10:00:00Z");
   assertEqual(dateALaUneFondateur(null, t).toISOString(), "2027-01-11T10:00:00.000Z", "fondateur : 30 jours à la une");
-  assertEqual(premiereLocationOfferte(0, true), true, "locataire : 1re location offerte");
-  assertEqual(premiereLocationOfferte(1, true), false, "locataire : 2e location payante");
-  assertEqual(premiereLocationOfferte(0, false), false, "locataire : plus offert après l'offre");
 }
 
 // --- Bandeaux publicitaires ---

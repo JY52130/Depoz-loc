@@ -140,7 +140,7 @@ export async function notifierAnnonceValidee(params: {
   devientFondateur: boolean;
 }) {
   const fondateur = params.devientFondateur
-    ? `<p>Bonne nouvelle : vous faites partie des 100 premiers membres. Vous recevez le badge « Membre fondateur », 30 jours « À la une » et la vérification d'identité offerte.</p>`
+    ? `<p>Bonne nouvelle : vous faites partie des 30 premiers membres. Vous recevez le badge « Membre fondateur », 0 % de commission pendant l'offre de lancement, 30 jours « À la une » et la vérification d'identité offerte.</p>`
     : "";
   await envoyerEmail({
     to: params.emailProprietaire,

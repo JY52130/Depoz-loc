@@ -33,12 +33,11 @@ export default function TarifsPage() {
               : ` : les ${MOIS_OFFRE_LANCEMENT} premiers mois`}
           </h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-gray-800">
-            <li>0 % de commission pour les propriétaires sur toutes les locations.</li>
             <li>
-              Les {NOMBRE_MEMBRES_FONDATEURS} premiers membres dont une annonce est validée reçoivent le badge « Membre
-              fondateur », {JOURS_A_LA_UNE_FONDATEUR} jours « À la une » et le badge « Identité vérifiée » offerts.
+              Les {NOMBRE_MEMBRES_FONDATEURS} premiers membres dont une annonce est validée deviennent « Membres
+              fondateurs » : 0 % de commission sur leurs locations pendant l&apos;offre, {JOURS_A_LA_UNE_FONDATEUR}{" "}
+              jours « À la une » et le badge « Identité vérifiée » offerts.
             </li>
-            <li>Locataires : aucuns frais de service sur votre première location.</li>
             <li>Professionnels : le premier mois de l&apos;abonnement Pro est offert ({JOURS_ESSAI_PRO} jours d&apos;essai).</li>
           </ul>
         </section>
