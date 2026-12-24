@@ -1,7 +1,6 @@
 // Offres de lancement (décisions du 22 octobre, du 12 et du 24 décembre 2026) :
 // - « Membre fondateur » : les 30 premiers membres dont une annonce est
-//   validée reçoivent un badge, 30 jours « À la une », le badge
-//   « Identité vérifiée » offert, et 0 % de commission propriétaire
+//   validée reçoivent un badge, 30 jours « À la une » et 0 % de commission propriétaire
 //   pendant les 3 premiers mois du site ;
 // - les locataires paient les frais de service (5 %, 1 € minimum) dès leur
 //   première location : ils couvrent les frais Stripe, l'offre ne coûte

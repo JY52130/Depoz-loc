@@ -35,8 +35,8 @@ export default function TarifsPage() {
           <ul className="mt-2 list-disc space-y-1 pl-5 text-gray-800">
             <li>
               Les {NOMBRE_MEMBRES_FONDATEURS} premiers membres dont une annonce est validée deviennent « Membres
-              fondateurs » : 0 % de commission sur leurs locations pendant l&apos;offre, {JOURS_A_LA_UNE_FONDATEUR}{" "}
-              jours « À la une » et le badge « Identité vérifiée » offerts.
+              fondateurs » : 0 % de commission sur leurs locations pendant l&apos;offre et {JOURS_A_LA_UNE_FONDATEUR}{" "}
+              jours « À la une » offerts.
             </li>
             <li>Professionnels : le premier mois de l&apos;abonnement Pro est offert ({JOURS_ESSAI_PRO} jours d&apos;essai).</li>
           </ul>

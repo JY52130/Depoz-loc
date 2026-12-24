@@ -25,8 +25,8 @@ export default function Page() {
         </p>
         <p>
           Offre de lancement : les trente premiers membres dont une annonce
-          est validée reçoivent le badge « Membre fondateur », trente jours
-          de mise « À la une » et la vérification d&apos;identité offerts.
+          est validée reçoivent le badge « Membre fondateur » et trente jours
+          de mise « À la une » offerts.
           Pendant les trois premiers mois suivant l&apos;ouverture du site,
           la commission de ces membres fondateurs sur le montant de la
           location est de 0 %. Pendant la même période, le premier mois
