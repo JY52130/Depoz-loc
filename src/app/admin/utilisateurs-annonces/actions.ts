@@ -24,15 +24,16 @@ export async function approuverAnnonce(formData: FormData) {
   const maintenant = new Date();
 
   // Offre de lancement « Membre fondateur » : à la première annonce validée
-  // d'un membre, tant qu'il reste des places, badge, 30 jours « À la une »
-  // et vérification d'identité offerte (comme si elle était payée).
+  // d'un membre, tant qu'il reste des places, badge et 30 jours « À la une ».
+  // La vérification d'identité n'est plus offerte (décision du 24 décembre
+  // 2026 : elle coûte environ 1,50 € à Dépôt Malin chez Stripe).
   let devientFondateur = false;
   if (!annonce.proprietaire.fondateurLe) {
     const nombreFondateurs = await prisma.user.count({ where: { fondateurLe: { not: null } } });
     devientFondateur = placeFondateurDisponible(nombreFondateurs);
   }
   if (devientFondateur) {
-    await prisma.user.update({ where: { id: annonce.proprietaire.id }, data: { fondateurLe: maintenant, verificationIdentitePayee: true } });
+    await prisma.user.update({ where: { id: annonce.proprietaire.id }, data: { fondateurLe: maintenant } });
   }
 
   // Validation : en ligne sans limite de durée (voir dureeAnnonce.ts).

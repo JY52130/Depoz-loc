@@ -128,7 +128,7 @@ export default async function CommunePage({ params }: Props) {
     },
     {
       question: `Combien coûte la location entre particuliers ?`,
-      reponse: `Le propriétaire fixe son prix. Le locataire paie 5 % de frais de service (1 € minimum), et rien du tout sur sa première location pendant l'offre de lancement. Publier une annonce est gratuit.`,
+      reponse: `Le propriétaire fixe son prix. Le locataire paie 5 % de frais de service (1 € minimum). Publier une annonce est gratuit.`,
     },
     {
       question: `Je n'ai pas l'habitude d'Internet, quelqu'un peut m'aider ?`,
@@ -217,7 +217,7 @@ export default async function CommunePage({ params }: Props) {
           <div className="mt-4 rounded-2xl border bg-white p-6 shadow-sm">
             <p className="text-gray-700">
               Pas encore d&apos;annonce à moins de {RAYON_COMMUNE_KM} km de {commune.nom}. Soyez le
-              premier ! Les 100 premiers propriétaires deviennent <strong>membres fondateurs</strong> :
+              premier ! Les 30 premiers propriétaires deviennent <strong>membres fondateurs</strong> :
               aucune commission pendant 3 mois et une annonce mise à la une pendant un mois.
             </p>
             <Link href="/annoncer" className="mt-3 inline-block font-semibold text-brand-dark underline">

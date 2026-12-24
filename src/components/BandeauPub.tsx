@@ -39,7 +39,7 @@ const AUTOPROMOTION: Record<EmplacementBandeau, { titre: string; texte: string; 
 
 const OFFRE_LANCEMENT = {
   titre: "Offre de lancement",
-  texte: "0 % de commission pour les propriétaires pendant 3 mois, et 1 mois « À la une » offert aux 100 premiers membres.",
+  texte: "Les 30 premiers propriétaires : 0 % de commission pendant 3 mois et 1 mois « À la une » offert.",
   lien: "/membre/mes-annonces/nouvelle",
   bouton: "Publier une annonce",
 };

@@ -13,9 +13,9 @@ import {
 import { calculerPrixLocation } from "@/lib/tarifs";
 import { construirePeriode } from "@/lib/periodeLocation";
 import type { DeliveryMode } from "@prisma/client";
-import { STATUTS_LOCATION_PAYEE, estExpiree } from "@/lib/dureeAnnonce";
+import { estExpiree } from "@/lib/dureeAnnonce";
 import { estProActif, tauxCommissionProprietaire } from "@/lib/abonnementPro";
-import { offreLancementActive, premiereLocationOfferte } from "@/lib/offresLancement";
+import { commissionOfferteAuFondateur } from "@/lib/offresLancement";
 import { calculerCommissionLivraison, distanceKm } from "@/lib/livraison";
 import { geocoderAdresse } from "@/lib/geocodage";
 
@@ -30,7 +30,7 @@ export async function creerReservation(formData: FormData) {
 
   const listing = await prisma.listing.findUnique({
     where: { id: listingId },
-    include: { proprietaire: { select: { statut: true, proActifJusquau: true } } },
+    include: { proprietaire: { select: { statut: true, proActifJusquau: true, fondateurLe: true } } },
   });
 
   if (!listing || listing.statut !== "EN_LIGNE" || estExpiree(listing.enLigneJusquau)) {
@@ -118,15 +118,17 @@ export async function creerReservation(formData: FormData) {
     mois: listing.prixMois ? Number(listing.prixMois) : undefined,
   });
 
-  // Offre de lancement : première location sans frais de service.
-  const locationsPayees = await prisma.booking.count({
-    where: { locataireId: user.id, statut: { in: STATUTS_LOCATION_PAYEE } },
-  });
-  const fraisServiceLocataire = calculerFraisLocataire(montantLocation, premiereLocationOfferte(locationsPayees));
+  // Frais de service du locataire dès la première location (ils couvrent
+  // les frais Stripe).
+  const fraisServiceLocataire = calculerFraisLocataire(montantLocation);
   // Commission réduite si le propriétaire a un abonnement Pro en cours,
-  // et nulle pendant l'offre de lancement.
+  // et nulle pour un « Membre fondateur » pendant l'offre de lancement.
   const commissionProprietaire = arrondiCentimes(
-    montantLocation * tauxCommissionProprietaire(estProActif(listing.proprietaire), offreLancementActive())
+    montantLocation *
+      tauxCommissionProprietaire(
+        estProActif(listing.proprietaire),
+        commissionOfferteAuFondateur(listing.proprietaire.fondateurLe)
+      )
   );
   const fraisPointRelais = modeRemise === "POINT_RELAIS" ? FRAIS_POINT_RELAIS : null;
   const fraisLivraison = modeRemise === "LIVRAISON" ? Number(listing.prixLivraison) : null;
